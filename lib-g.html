@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Libretto Glicemico & Pressorio Digitale</title>
+<style>
+  :root {
+    --primary: #1a5276;
+    --primary-light: #eaf2f8;
+    --accent: #2e86c1;
+    --danger: #b00020;
+    --danger-bg: #fdecea;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+    --bg: #f8fafc;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  /* HEADER APP */
+  .app-header {
+    background: var(--primary);
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  .app-header h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+  }
+  .app-header p {
+    margin: 2px 0 0 0;
+    font-size: 0.85rem;
+    opacity: 0.85;
+  }
+
+  .container {
+    max-width: 1150px;
+    margin: 20px auto;
+    padding: 0 16px;
+  }
+
+  /* CARD & FORM */
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0 0 14px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+  .form-group.wide {
+    grid-column: span 2;
+  }
+  label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input, select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.92rem;
+    color: var(--text);
+    background: white;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(46,134,193,0.15);
+  }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    align-items: center;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 15px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background 0.15s, transform 0.05s;
+  }
+  button:active { transform: scale(0.99); }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: #154360; }
+  .btn-accent { background: var(--accent); color: white; }
+  .btn-accent:hover { background: #21618c; }
+  .btn-outline {
+    background: white;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-danger {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 4px 8px;
+    font-size: 0.78rem;
+  }
+  .btn-edit {
+    background: #e0f2fe;
+    color: #075985;
+    padding: 4px 8px;
+    font-size: 0.78rem;
+    margin-right: 4px;
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .filter-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  /* REPORT HEADER (PRINT & PREVIEW) */
+  .report-header {
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .report-header h2 {
+    margin: 0;
+    font-size: 1.35rem;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .report-meta {
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+  .patient-info-box {
+    background: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    padding: 8px 14px;
+    font-size: 0.88rem;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  /* KPI SUMMARY GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi-box {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    background: #ffffff;
+  }
+  .kpi-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .kpi-val {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-top: 2px;
+  }
+  .kpi-sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* CHARTS GRID */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  @media (min-width: 820px) {
+    .charts-grid-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+  }
+  .chart-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    background: white;
+    page-break-inside: avoid;
+  }
+  .chart-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0 0 8px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chart-legend {
+    font-size: 0.74rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  svg.trend-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* DATA TABLE */
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th {
+    background: var(--primary);
+    color: white;
+    text-align: left;
+    padding: 8px 8px;
+    font-weight: 600;
+    border: 1px solid var(--primary);
+    white-space: nowrap;
+  }
+  td {
+    padding: 7px 8px;
+    border: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* OUT OF RANGE HIGHLIGHT (COLOR + BOLD + UNDERLINE/SYMBOL FOR B&W LASER) */
+  .out-of-range {
+    color: #b00020 !important;
+    font-weight: 800 !important;
+    background-color: #fdecea !important;
+    text-decoration: underline;
+  }
+
+  .legend-box {
+    margin-top: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+
+  /* MODAL BACKUP */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.55);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 8px;
+    max-width: 500px;
+    width: 100%;
+    padding: 20px;
+  }
+
+  /* PRINT STYLES (A4 LASER FRIENDLY) */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm 10mm;
+    }
+    body {
+      background: white !important;
+      color: black !important;
+      font-size: 9.5pt;
+    }
+    .no-print {
+      display: none !important;
+    }
+    .container {
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .card {
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .report-header {
+      border-bottom: 2px solid #000 !important;
+    }
+    .report-header h2 {
+      color: #000 !important;
+      font-size: 14pt;
+    }
+    .patient-info-box {
+      background: #f2f2f2 !important;
+      border-left: 4px solid #000 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .kpi-grid {
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 8px !important;
+    }
+    .kpi-box {
+      border: 1px solid #666 !important;
+      padding: 6px 8px !important;
+    }
+    .kpi-val {
+      color: #000 !important;
+      font-size: 11pt !important;
+    }
+    .charts-grid-bottom {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+    }
+    .chart-card {
+      border: 1px solid #888 !important;
+      padding: 8px !important;
+      page-break-inside: avoid;
+    }
+    th {
+      background: #222 !important;
+      color: #fff !important;
+      border: 1px solid #000 !important;
+      padding: 5px 6px !important;
+      font-size: 8.5pt !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    td {
+      border: 1px solid #888 !important;
+      padding: 4px 6px !important;
+      font-size: 8.5pt !important;
+    }
+    tr {
+      page-break-inside: avoid;
+    }
+    .out-of-range {
+      color: #b00020 !important;
+      font-weight: 900 !important;
+      background-color: #e6e6e6 !important;
+      text-decoration: underline !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header no-print">
+  <div>
+    <h1>Libretto Glicemico & Pressorio Digitale</h1>
+    <p>Diario clinico permanente con reportistica stampabile e analisi trend</p>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <button class="btn-outline" onclick="openPatientModal()">Dati Paziente</button>
+    <button class="btn-outline" onclick="exportBackup()">Esporta Backup</button>
+    <button class="btn-outline" onclick="document.getElementById('importFile').click()">Importa Backup</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- SEZIONE INSERIMENTO DATI -->
+  <div class="card no-print">
+    <div class="card-title">
+      <span id="formTitle">Nuova Registrazione</span>
+      <button type="button" class="btn-outline" style="padding:4px 10px; font-size:0.8rem;" onclick="loadDemoData()">Carica Dati di Esempio</button>
+    </div>
+    <form id="entryForm" onsubmit="saveEntry(event)">
+      <input type="hidden" id="editId" value="">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="fDate">Data *</label>
+          <input type="date" id="fDate" required>
+        </div>
+        <div class="form-group">
+          <label for="fTime">Ora *</label>
+          <input type="time" id="fTime" required>
+        </div>
+        <div class="form-group">
+          <label for="fMoment">Momento / Pasto *</label>
+          <select id="fMoment" required>
+            <option value="Digiuno / Colazione (Pre)">Digiuno / Colazione (Pre)</option>
+            <option value="Colazione (Post 2h)">Colazione (Post 2h)</option>
+            <option value="Pranzo (Pre)">Pranzo (Pre)</option>
+            <option value="Pranzo (Post 2h)">Pranzo (Post 2h)</option>
+            <option value="Cena (Pre)">Cena (Pre)</option>
+            <option value="Cena (Post 2h)">Cena (Post 2h)</option>
+            <option value="Notte / Extra">Notte / Extra</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fGlucose">Glicemia (mg/dL)</label>
+          <input type="number" id="fGlucose" min="20" max="600" placeholder="es. 105">
+        </div>
+        <div class="form-group">
+          <label for="fInsRap">Insulina Rapida (UI)</label>
+          <input type="number" id="fInsRap" step="0.5" min="0" max="150" placeholder="es. 6">
+        </div>
+        <div class="form-group">
+          <label for="fInsBas">Insulina Lenta/Basale (UI)</label>
+          <input type="number" id="fInsBas" step="0.5" min="0" max="150" placeholder="es. 18">
+        </div>
+        <div class="form-group">
+          <label for="fSys">Pressione Max / Sistolica</label>
+          <input type="number" id="fSys" min="50" max="260" placeholder="es. 125">
+        </div>
+        <div class="form-group">
+          <label for="fDia">Pressione Min / Diastolica</label>
+          <input type="number" id="fDia" min="30" max="160" placeholder="es. 80">
+        </div>
+        <div class="form-group">
+          <label for="fPulse">Battiti (bpm)</label>
+          <input type="number" id="fPulse" min="30" max="220" placeholder="es. 72">
+        </div>
+        <div class="form-group">
+          <label for="fWeight">Peso Corporeo (kg)</label>
+          <input type="number" id="fWeight" step="0.1" min="20" max="300" placeholder="es. 76.5">
+        </div>
+        <div class="form-group wide">
+          <label for="fNotes">Terapia Orale / Note / Attività</label>
+          <input type="text" id="fNotes" placeholder="es. Metformina 1000, camminata 30 min, pasto abbondante...">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn-primary" id="submitBtn">Salva Misurazione</button>
+        <button type="button" class="btn-outline" id="cancelEditBtn" style="display:none;" onclick="resetForm()">Annulla Modifica</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- BARRA FILTRI E STAMPA -->
+  <div class="card no-print">
+    <div class="filter-bar">
+      <div class="filter-inputs">
+        <div class="form-group">
+          <label for="filterFrom">Dal giorno</label>
+          <input type="date" id="filterFrom" onchange="renderReport()">
+        </div>
+        <div class="form-group">
+          <label for="filterTo">Al giorno</label>
+          <input type="date" id="filterTo" onchange="renderReport()">
+        </div>
+        <button type="button" class="btn-outline" onclick="setQuickRange(7)">Ultimi 7 gg</button>
+        <button type="button" class="btn-outline" onclick="setQuickRange(14)">Ultimi 14 gg</button>
+        <button type="button" class="btn-outline" onclick="setQuickRange(30)">Ultimi 30 gg</button>
+        <button type="button" class="btn-outline" onclick="setQuickRange(0)">Tutto</button>
+      </div>
+      <div>
+        <button type="button" class="btn-accent" onclick="window.print()">Stampa Report / Salva PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT CLINICO STAMPABILE -->
+  <div class="card" id="printableArea">
+    <div class="report-header">
+      <div>
+        <h2>Diario Clinico: Glicemia, Pressione e Peso</h2>
+        <div class="report-meta" id="reportPeriodLabel">Periodo: Tutto lo storico</div>
+      </div>
+      <div class="report-meta" style="text-align:right;">
+        <div><strong>Data stampa:</strong> <span id="printDateLabel"></span></div>
+        <div><strong>Riferimenti:</strong> Linee Guida SID-AMD / ESC-ESH</div>
+      </div>
+    </div>
+
+    <div class="patient-info-box" id="patientBanner">
+      <span><strong>Paziente:</strong> <span id="dispName">Non specificato</span></span>
+      <span><strong>Data di nascita:</strong> <span id="dispDob">—</span></span>
+      <span><strong>Terapia di base:</strong> <span id="dispTherapy">—</span></span>
+    </div>
+
+    <!-- RIEPILOGO STATISTICO -->
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <!-- GRAFICI DI TREND -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">
+          <span>Andamento Glicemico (mg/dL)</span>
+          <span class="chart-legend">Fascia target pre-prandiale: 80–130 mg/dL | Post-prandiale: &lt;180 mg/dL</span>
+        </div>
+        <div id="glucoseChartContainer"></div>
+      </div>
+      <div class="charts-grid-bottom">
+        <div class="chart-card">
+          <div class="chart-title">
+            <span>Andamento Pressione Arteriosa (mmHg)</span>
+            <span class="chart-legend">Soglia riferimento: &lt;135/85 mmHg</span>
+          </div>
+          <div id="bpChartContainer"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">
+            <span>Andamento Peso Corporeo (kg)</span>
+            <span class="chart-legend">Variazione nel periodo</span>
+          </div>
+          <div id="weightChartContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABELLA DETTAGLIATA -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Ora</th>
+            <th>Momento</th>
+            <th>Glicemia<br>(mg/dL)</th>
+            <th>Insulina<br>(Rap / Bas)</th>
+            <th>Pressione<br>(mmHg)</th>
+            <th>FC<br>(bpm)</th>
+            <th>Peso<br>(kg)</th>
+            <th>Note / Terapia</th>
+            <th class="no-print">Azioni</th>
+          </tr>
+        </thead>
+        <tbody id="recordsTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="legend-box">
+      <strong>Nota sulla lettura dei valori evidenziati (grassetto sottolineato / rosso):</strong><br>
+      &bull; <strong>Glicemia (Standard Italiani SID-AMD / ADA):</strong> Ipoglicemia <strong>&lt; 70 mg/dL</strong>; Iperglicemia a digiuno/pre-pasto <strong>&gt; 130 mg/dL</strong>; Iperglicemia post-prandiale (2h) <strong>&gt; 180 mg/dL</strong>.<br>
+      &bull; <strong>Pressione Arteriosa domiciliare (Linee Guida ESC/ESH):</strong> Ipotensione <strong>&lt; 90/60 mmHg</strong>; Valori sopra target domiciliare <strong>&ge; 135 mmHg</strong> (Sistolica) o <strong>&ge; 85 mmHg</strong> (Diastolica). Frequenza cardiaca fuori range a riposo: <strong>&lt; 50</strong> o <strong>&gt; 100 bpm</strong>.
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DATI PAZIENTE -->
+<div class="modal-backdrop" id="patientModal">
+  <div class="modal">
+    <h3 style="margin-top:0; color:var(--primary);">Anagrafica Paziente (Intestazione Report)</h3>
+    <div class="form-group" style="margin-bottom:10px;">
+      <label>Nome e Cognome</label>
+      <input type="text" id="pName" placeholder="es. Mario Rossi">
+    </div>
+    <div class="form-group" style="margin-bottom:10px;">
+      <label>Data di Nascita / Età</label>
+      <input type="text" id="pDob" placeholder="es. 14/05/1962">
+    </div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label>Note Cliniche / Schema Terapeutico</label>
+      <input type="text" id="pTherapy" placeholder="es. Diabete Tipo 2 - Schema basal-bolus">
+    </div>
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button type="button" class="btn-outline" onclick="closePatientModal()">Chiudi</button>
+      <button type="button" class="btn-primary" onclick="savePatientInfo()">Salva Anagrafica</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'libretto_glicemico_v1';
+  const PATIENT_KEY = 'libretto_paziente_v1';
+
+  let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let patient = JSON.parse(localStorage.getItem(PATIENT_KEY) || '{"name":"","dob":"","therapy":""}');
+
+  function init() {
+    const now = new Date();
+    document.getElementById('fDate').value = now.toISOString().split('T')[0];
+    document.getElementById('fTime').value = now.toTimeString().slice(0,5);
+    document.getElementById('printDateLabel').textContent = now.toLocaleDateString('it-IT');
+    updatePatientBanner();
+    renderReport();
+  }
+
+  // VALUTAZIONE CLINICA FUORI RANGE SECONDO LETTERATURA
+  function isGlucoseOutOfRange(val, moment) {
+    if (val === null || val === '' || isNaN(val)) return false;
+    const g = Number(val);
+    if (g < 70) return true; // Ipoglicemia
+    const isPost = moment && moment.toLowerCase().includes('post');
+    if (isPost) {
+      return g > 180; // Post-prandiale > 180 mg/dL (SID-AMD / ADA)
+    } else {
+      return g > 130; // Digiuno / Pre-prandiale > 130 mg/dL (SID-AMD / ADA)
+    }
+  }
+
+  function isBpOutOfRange(sys, dia) {
+    const s = sys ? Number(sys) : null;
+    const d = dia ? Number(dia) : null;
+    if (s !== null && (s >= 135 || s < 90)) return true; // ESC/ESH home BP >= 135/85
+    if (d !== null && (d >= 85 || d < 60)) return true;
+    return false;
+  }
+
+  function isPulseOutOfRange(pulse) {
+    if (!pulse) return false;
+    const p = Number(pulse);
+    return p < 50 || p > 100;
+  }
+
+  // SALVATAGGIO RECORD
+  function saveEntry(e) {
+    e.preventDefault();
+    const id = document.getElementById('editId').value || Date.now().toString();
+    const entry = {
+      id,
+      date: document.getElementById('fDate').value,
+      time: document.getElementById('fTime').value,
+      moment: document.getElementById('fMoment').value,
+      glucose: document.getElementById('fGlucose').value ? Number(document.getElementById('fGlucose').value) : null,
+      insRap: document.getElementById('fInsRap').value ? Number(document.getElementById('fInsRap').value) : null,
+      insBas: document.getElementById('fInsBas').value ? Number(document.getElementById('fInsBas').value) : null,
+      sys: document.getElementById('fSys').value ? Number(document.getElementById('fSys').value) : null,
+      dia: document.getElementById('fDia').value ? Number(document.getElementById('fDia').value) : null,
+      pulse: document.getElementById('fPulse').value ? Number(document.getElementById('fPulse').value) : null,
+      weight: document.getElementById('fWeight').value ? Number(document.getElementById('fWeight').value) : null,
+      notes: document.getElementById('fNotes').value.trim()
+    };
+
+    const idx = records.findIndex(r => r.id === id);
+    if (idx >= 0) {
+      records[idx] = entry;
+    } else {
+      records.push(entry);
+    }
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    resetForm();
+    renderReport();
+  }
+
+  function editEntry(id) {
+    const r = records.find(item => item.id === id);
+    if (!r) return;
+    document.getElementById('editId').value = r.id;
+    document.getElementById('fDate').value = r.date;
+    document.getElementById('fTime').value = r.time;
+    document.getElementById('fMoment').value = r.moment;
+    document.getElementById('fGlucose').value = r.glucose ?? '';
+    document.getElementById('fInsRap').value = r.insRap ?? '';
+    document.getElementById('fInsBas').value = r.insBas ?? '';
+    document.getElementById('fSys').value = r.sys ?? '';
+    document.getElementById('fDia').value = r.dia ?? '';
+    document.getElementById('fPulse').value = r.pulse ?? '';
+    document.getElementById('fWeight').value = r.weight ?? '';
+    document.getElementById('fNotes').value = r.notes ?? '';
+
+    document.getElementById('formTitle').textContent = 'Modifica Registrazione';
+    document.getElementById('submitBtn').textContent = 'Aggiorna Misurazione';
+    document.getElementById('cancelEditBtn').style.display = 'inline-block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteEntry(id) {
+    if (!confirm('Eliminare questa misurazione dal libretto?')) return;
+    records = records.filter(r => r.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    renderReport();
+  }
+
+  function resetForm() {
+    document.getElementById('entryForm').reset();
+    document.getElementById('editId').value = '';
+    const now = new Date();
+    document.getElementById('fDate').value = now.toISOString().split('T')[0];
+    document.getElementById('fTime').value = now.toTimeString().slice(0,5);
+    document.getElementById('formTitle').textContent = 'Nuova Registrazione';
+    document.getElementById('submitBtn').textContent = 'Salva Misurazione';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+  }
+
+  // FILTRI DATA
+  function setQuickRange(days) {
+    const toInput = document.getElementById('filterTo');
+    const fromInput = document.getElementById('filterFrom');
+    if (days === 0) {
+      fromInput.value = '';
+      toInput.value = '';
+    } else {
+      const end = new Date();
+      const start = new Date();
+      start.setDate(end.getDate() - days);
+      toInput.value = end.toISOString().split('T')[0];
+      fromInput.value = start.toISOString().split('T')[0];
+    }
+    renderReport();
+  }
+
+  function formatDateIT(isoStr) {
+    if (!isoStr) return '';
+    const [y, m, d] = isoStr.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  // RENDER COMPLETO REPORT
+  function renderReport() {
+    const fromVal = document.getElementById('filterFrom').value;
+    const toVal = document.getElementById('filterTo').value;
+
+    // Aggiorna etichetta periodo
+    let periodText = 'Tutto lo storico registrato';
+    if (fromVal && toVal) periodText = `Dal ${formatDateIT(fromVal)} al ${formatDateIT(toVal)}`;
+    else if (fromVal) periodText = `Dal ${formatDateIT(fromVal)} ad oggi`;
+    else if (toVal) periodText = `Fino al ${formatDateIT(toVal)}`;
+    document.getElementById('reportPeriodLabel').innerHTML = `<strong>Periodo analizzato:</strong> ${periodText}`;
+
+    // Filtra e ordina cronologicamente
+    const filtered = records
+      .filter(r => (!fromVal || r.date >= fromVal) && (!toVal || r.date <= toVal))
+      .sort((a, b) => (a.date + 'T' + a.time).localeCompare(b.date + 'T' + b.time));
+
+    renderKPIs(filtered);
+    renderCharts(filtered);
+    renderTable(filtered);
+  }
+
+  function renderKPIs(data) {
+    const gList = data.filter(r => r.glucose !== null).map(r => r.glucose);
+    const outG = data.filter(r => r.glucose !== null && isGlucoseOutOfRange(r.glucose, r.moment)).length;
+    const sysList = data.filter(r => r.sys !== null).map(r => r.sys);
+    const diaList = data.filter(r => r.dia !== null).map(r => r.dia);
+    const wList = data.filter(r => r.weight !== null).map(r => r.weight);
+
+    const gAvg = gList.length ? Math.round(gList.reduce((a,b)=>a+b,0)/gList.length) : '—';
+    const gMin = gList.length ? Math.min(...gList) : '—';
+    const gMax = gList.length ? Math.max(...gList) : '—';
+    const gmi = gList.length ? (3.31 + 0.02392 * gAvg).toFixed(1) + '%' : '—';
+
+    const bpAvg = (sysList.length && diaList.length)
+      ? `${Math.round(sysList.reduce((a,b)=>a+b,0)/sysList.length)}/${Math.round(diaList.reduce((a,b)=>a+b,0)/diaList.length)}`
+      : '—';
+
+    let wLatest = '—', wDiff = 'Nessuna variazione';
+    if (wList.length) {
+      wLatest = wList[wList.length - 1].toFixed(1) + ' kg';
+      if (wList.length > 1) {
+        const diff = (wList[wList.length - 1] - wList[0]).toFixed(1);
+        wDiff = (diff > 0 ? `+${diff}` : diff) + ' kg nel periodo';
+      }
+    }
+
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi-box">
+        <div class="kpi-label">Glicemia Media</div>
+        <div class="kpi-val">${gAvg} ${gAvg !== '—' ? 'mg/dL' : ''}</div>
+        <div class="kpi-sub">Min: ${gMin} | Max: ${gMax} (${gList.length} ril.)</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">HbA1c Stimata / Fuori Range</div>
+        <div class="kpi-val">${gmi}</div>
+        <div class="kpi-sub">Valori fuori target: <strong>${outG}</strong> su ${gList.length}</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Pressione Media</div>
+        <div class="kpi-val">${bpAvg} ${bpAvg !== '—' ? 'mmHg' : ''}</div>
+        <div class="kpi-sub">Target domiciliare: &lt;135/85 mmHg</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Ultimo Peso Rilevato</div>
+        <div class="kpi-val">${wLatest}</div>
+        <div class="kpi-sub">${wDiff}</div>
+      </div>
+    `;
+  }
+
+  // GENERATORE GRAFICI SVG VETTORIALI (PERFETTI SU SCHERMO E STAMPA LASER)
+  function renderCharts(data) {
+    // 1. GRAFICO GLICEMIA
+    const gPoints = data.filter(r => r.glucose !== null).map(r => ({
+      label: formatDateIT(r.date).slice(0,5) + ' ' + r.time,
+      val: r.glucose,
+      alert: isGlucoseOutOfRange(r.glucose, r.moment)
+    }));
+    document.getElementById('glucoseChartContainer').innerHTML = buildLineSVG(gPoints, {
+      width: 900, height: 210, color: '#1a5276', unit: 'mg/dL',
+      bandMin: 80, bandMax: 130, warnHigh: 180
+    });
+
+    // 2. GRAFICO PRESSIONE (SISTOLICA + DIASTOLICA)
+    const bpPoints = data.filter(r => r.sys !== null && r.dia !== null).map(r => ({
+      label: formatDateIT(r.date).slice(0,5),
+      val1: r.sys,
+      val2: r.dia,
+      alert: isBpOutOfRange(r.sys, r.dia)
+    }));
+    document.getElementById('bpChartContainer').innerHTML = buildDualLineSVG(bpPoints, {
+      width: 440, height: 190, color1: '#1a5276', color2: '#5d6d7e', thresh1: 135, thresh2: 85
+    });
+
+    // 3. GRAFICO PESO
+    const wPoints = data.filter(r => r.weight !== null).map(r => ({
+      label: formatDateIT(r.date).slice(0,5),
+      val: r.weight,
+      alert: false
+    }));
+    document.getElementById('weightChartContainer').innerHTML = buildLineSVG(wPoints, {
+      width: 440, height: 190, color: '#117864', unit: 'kg', isWeight: true
+    });
+  }
+
+  function buildLineSVG(points, opts) {
+    if (points.length === 0) {
+      return '<div style="padding:28px; text-align:center; color:#64748b; font-size:0.85rem;">Nessun dato disponibile nel periodo selezionato.</div>';
+    }
+    const { width, height, color, bandMin, bandMax, warnHigh, isWeight } = opts;
+    const padL = 42, padR = 18, padT = 18, padB = 28;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+
+    const vals = points.map(p => p.val);
+    let minV = Math.min(...vals);
+    let maxV = Math.max(...vals);
+    if (!isWeight) {
+      minV = Math.min(minV, 60);
+      maxV = Math.max(maxV, 190);
+    } else {
+      minV = Math.floor(minV - 1.5);
+      maxV = Math.ceil(maxV + 1.5);
+    }
+    if (maxV === minV) { maxV += 5; minV -= 5; }
+
+    const getX = i => points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
+    const getY = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+
+    let svg = `<svg class="trend-svg" viewBox="0 0 ${width} ${height}">`;
+
+    // Fascia target glicemia
+    if (bandMin && bandMax) {
+      const yTop = getY(bandMax);
+      const yBot = getY(bandMin);
+      svg += `<rect x="${padL}" y="${yTop}" width="${plotW}" height="${Math.max(0, yBot - yTop)}" fill="#eaf2f8" />`;
+      svg += `<line x1="${padL}" y1="${getY(warnHigh)}" x2="${padL+plotW}" y2="${getY(warnHigh)}" stroke="#999" stroke-dasharray="4,3" stroke-width="1"/>`;
+    }
+
+    // Griglia Y (4 livelli)
+    for (let i = 0; i <= 3; i++) {
+      const v = minV + (i / 3) * (maxV - minV);
+      const y = getY(v);
+      svg += `<line x1="${padL}" y1="${y}" x2="${padL+plotW}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+      svg += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="10" fill="#475569">${isWeight ? v.toFixed(1) : Math.round(v)}</text>`;
+    }
+
+    // Linea spezzata
+    if (points.length > 1) {
+      const polyPts = points.map((p, i) => `${getX(i).toFixed(1)},${getY(p.val).toFixed(1)}`).join(' ');
+      svg += `<polyline fill="none" stroke="${color}" stroke-width="2.2" points="${polyPts}" />`;
+    }
+
+    // Punti ed etichette
+    const stepLabel = Math.max(1, Math.ceil(points.length / 8));
+    points.forEach((p, i) => {
+      const cx = getX(i);
+      const cy = getY(p.val);
+      const fill = p.alert ? '#b00020' : color;
+      const r = p.alert ? 4.5 : 3.2;
+      svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="white" stroke-width="1"/>`;
+      if (points.length <= 16 || p.alert || i === 0 || i === points.length - 1) {
+        svg += `<text x="${cx}" y="${cy - 7}" text-anchor="middle" font-size="9.5" font-weight="${p.alert ? 'bold' : 'normal'}" fill="${p.alert ? '#b00020' : '#1e293b'}">${p.val}</text>`;
+      }
+      if (i % stepLabel === 0 || i === points.length - 1) {
+        svg += `<text x="${cx}" y="${height - 8}" text-anchor="middle" font-size="9" fill="#475569">${p.label.split(' ')[0]}</text>`;
+      }
+    });
+
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function buildDualLineSVG(points, opts) {
+    if (points.length === 0) {
+      return '<div style="padding:28px; text-align:center; color:#64748b; font-size:0.85rem;">Nessun dato pressorio nel periodo selezionato.</div>';
+    }
+    const { width, height, color1, color2, thresh1, thresh2 } = opts;
+    const padL = 38, padR = 16, padT = 18, padB = 28;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+
+    const allV = points.flatMap(p => [p.val1, p.val2]);
+    const minV = Math.min(...allV, 55);
+    const maxV = Math.max(...allV, 150);
+
+    const getX = i => points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
+    const getY = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+
+    let svg = `<svg class="trend-svg" viewBox="0 0 ${width} ${height}">`;
+
+    // Soglie 135 e 85 tratteggiate
+    svg += `<line x1="${padL}" y1="${getY(thresh1)}" x2="${padL+plotW}" y2="${getY(thresh1)}" stroke="#999" stroke-dasharray="4,3" stroke-width="1"/>`;
+    svg += `<line x1="${padL}" y1="${getY(thresh2)}" x2="${padL+plotW}" y2="${getY(thresh2)}" stroke="#999" stroke-dasharray="2,2" stroke-width="1"/>`;
+
+    for (let i = 0; i <= 3; i++) {
+      const v = minV + (i / 3) * (maxV - minV);
+      const y = getY(v);
+      svg += `<line x1="${padL}" y1="${y}" x2="${padL+plotW}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+      svg += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="#475569">${Math.round(v)}</text>`;
+    }
+
+    if (points.length > 1) {
+      const pts1 = points.map((p, i) => `${getX(i).toFixed(1)},${getY(p.val1).toFixed(1)}`).join(' ');
+      const pts2 = points.map((p, i) => `${getX(i).toFixed(1)},${getY(p.val2).toFixed(1)}`).join(' ');
+      svg += `<polyline fill="none" stroke="${color1}" stroke-width="2.2" points="${pts1}" />`;
+      svg += `<polyline fill="none" stroke="${color2}" stroke-width="2" stroke-dasharray="4,2" points="${pts2}" />`;
+    }
+
+    const stepLabel = Math.max(1, Math.ceil(points.length / 6));
+    points.forEach((p, i) => {
+      const cx = getX(i);
+      const cy1 = getY(p.val1);
+      const cy2 = getY(p.val2);
+      svg += `<circle cx="${cx}" cy="${cy1}" r="${p.alert ? 4.2 : 3}" fill="${p.alert ? '#b00020' : color1}" />`;
+      svg += `<circle cx="${cx}" cy="${cy2}" r="${p.alert ? 4.2 : 3}" fill="${p.alert ? '#b00020' : color2}" />`;
+      if (points.length <= 12 || p.alert || i === points.length - 1) {
+        svg += `<text x="${cx}" y="${cy1 - 6}" text-anchor="middle" font-size="8.5" font-weight="${p.alert ? 'bold' : 'normal'}" fill="${p.alert ? '#b00020' : '#1e293b'}">${p.val1}/${p.val2}</text>`;
+      }
+      if (i % stepLabel === 0 || i === points.length - 1) {
+        svg += `<text x="${cx}" y="${height - 8}" text-anchor="middle" font-size="9" fill="#475569">${p.label}</text>`;
+      }
+    });
+
+    svg += `</svg>`;
+    return svg;
+  }
+
+  // TABELLA DETTAGLIATA
+  function renderTable(data) {
+    const tbody = document.getElementById('recordsTableBody');
+    if (data.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Nessuna misurazione trovata nel periodo selezionato.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = data.map(r => {
+      const gOut = isGlucoseOutOfRange(r.glucose, r.moment);
+      const bpOut = isBpOutOfRange(r.sys, r.dia);
+      const pOut = isPulseOutOfRange(r.pulse);
+
+      const insStr = (r.insRap !== null || r.insBas !== null)
+        ? `${r.insRap ?? '—'} / ${r.insBas ?? '—'}`
+        : '—';
+
+      const bpStr = (r.sys !== null || r.dia !== null)
+        ? `${r.sys ?? '—'}/${r.dia ?? '—'}`
+        : '—';
+
+      return `
+        <tr>
+          <td>${formatDateIT(r.date)}</td>
+          <td>${r.time}</td>
+          <td>${r.moment}</td>
+          <td class="${gOut ? 'out-of-range' : ''}">${r.glucose !== null ? r.glucose : '—'}</td>
+          <td>${insStr}</td>
+          <td class="${bpOut ? 'out-of-range' : ''}">${bpStr}</td>
+          <td class="${pOut ? 'out-of-range' : ''}">${r.pulse !== null ? r.pulse : '—'}</td>
+          <td>${r.weight !== null ? r.weight.toFixed(1) : '—'}</td>
+          <td>${r.notes || ''}</td>
+          <td class="no-print" style="white-space:nowrap;">
+            <button class="btn-edit" onclick="editEntry('${r.id}')">Modifica</button>
+            <button class="btn-danger" onclick="deleteEntry('${r.id}')">Elimina</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // DATI PAZIENTE
+  function openPatientModal() {
+    document.getElementById('pName').value = patient.name || '';
+    document.getElementById('pDob').value = patient.dob || '';
+    document.getElementById('pTherapy').value = patient.therapy || '';
+    document.getElementById('patientModal').classList.add('open');
+  }
+  function closePatientModal() {
+    document.getElementById('patientModal').classList.remove('open');
+  }
+  function savePatientInfo() {
+    patient = {
+      name: document.getElementById('pName').value.trim(),
+      dob: document.getElementById('pDob').value.trim(),
+      therapy: document.getElementById('pTherapy').value.trim()
+    };
+    localStorage.setItem(PATIENT_KEY, JSON.stringify(patient));
+    updatePatientBanner();
+    closePatientModal();
+  }
+  function updatePatientBanner() {
+    document.getElementById('dispName').textContent = patient.name || 'Non specificato';
+    document.getElementById('dispDob').textContent = patient.dob || '—';
+    document.getElementById('dispTherapy').textContent = patient.therapy || '—';
+  }
+
+  // BACKUP & RIPRISTINO
+  function exportBackup() {
+    const payload = { patient, records, exportedAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backup_libretto_glicemico_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (Array.isArray(data.records)) {
+          records = data.records;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        }
+        if (data.patient) {
+          patient = data.patient;
+          localStorage.setItem(PATIENT_KEY, JSON.stringify(patient));
+          updatePatientBanner();
+        }
+        renderReport();
+        alert('Backup ripristinato con successo!');
+      } catch (err) {
+        alert('File di backup non valido.');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  // DATI DI ESEMPIO PER TEST IMMEDIATO
+  function loadDemoData() {
+    if (records.length > 0 && !confirm('Vuoi aggiungere 10 misurazioni di esempio allo storico attuale?')) return;
+    const base = new Date();
+    const samples = [
+      { d: -9, t: '07:45', m: 'Digiuno / Colazione (Pre)', g: 112, ir: 4, ib: 18, s: 128, dia: 78, p: 68, w: 78.4, n: 'Colazione regolare' },
+      { d: -8, t: '14:30', m: 'Pranzo (Post 2h)', g: 194, ir: 6, ib: null, s: 138, dia: 86, p: 76, w: null, n: 'Pranzo fuori casa (fuori range)' },
+      { d: -7, t: '08:00', m: 'Digiuno / Colazione (Pre)', g: 104, ir: 4, ib: 18, s: 124, dia: 76, p: 66, w: 78.1, n: 'Camminata 40 min' },
+      { d: -6, t: '20:15', m: 'Cena (Pre)', g: 64, ir: 2, ib: null, s: 118, dia: 72, p: 82, w: null, n: 'Lieve ipoglicemia pre-cena, 15g zuccheri' },
+      { d: -5, t: '07:50', m: 'Digiuno / Colazione (Pre)', g: 118, ir: 4, ib: 18, s: 130, dia: 80, p: 70, w: 77.9, n: '' },
+      { d: -4, t: '22:10', m: 'Cena (Post 2h)', g: 162, ir: 5, ib: null, s: 126, dia: 78, p: 72, w: null, n: '' },
+      { d: -3, t: '08:05', m: 'Digiuno / Colazione (Pre)', g: 136, ir: 5, ib: 18, s: 142, dia: 88, p: 75, w: 77.7, n: 'Riposo notturno scarso' },
+      { d: -2, t: '12:30', m: 'Pranzo (Pre)', g: 108, ir: 5, ib: null, s: 122, dia: 76, p: 68, w: null, n: '' },
+      { d: -1, t: '07:40', m: 'Digiuno / Colazione (Pre)', g: 101, ir: 4, ib: 18, s: 120, dia: 75, p: 65, w: 77.4, n: '' },
+      { d: 0,  t: '08:00', m: 'Digiuno / Colazione (Pre)', g: 98,  ir: 4, ib: 18, s: 121, dia: 74, p: 64, w: 77.2, n: 'Ottimo compenso' }
+    ];
+    samples.forEach((s, idx) => {
+      const dt = new Date(base);
+      dt.setDate(base.getDate() + s.d);
+      records.push({
+        id: 'demo_' + Date.now() + '_' + idx,
+        date: dt.toISOString().split('T')[0],
+        time: s.t,
+        moment: s.m,
+        glucose: s.g,
+        insRap: s.ir,
+        insBas: s.ib,
+        sys: s.s,
+        dia: s.dia,
+        pulse: s.p,
+        weight: s.w,
+        notes: s.n
+      });
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    renderReport();
+  }
+
+  init();
+</script>
+</body>
+</html>
