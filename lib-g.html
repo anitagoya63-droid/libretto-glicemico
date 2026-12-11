@@ -111,21 +111,54 @@
     box-shadow: 0 0 0 2px rgba(46,134,193,0.15);
   }
 
-  /* Colorazione voci principali momento/pasto */
-  select.moment-digiuno,
-  select#fMoment option[value="Digiuno / Colazione (Pre)"] {
+  /* Colorazione solo delle voci richieste nel dropdown */
+  select.moment-digiuno {
     background-color: #15803d;
     color: #ffffff;
     font-weight: 700;
   }
-  select.moment-pranzo,
-  select#fMoment option[value="Pranzo (Pre)"] {
+  select.moment-pre-pranzo {
     background-color: #facc15;
     color: #000000;
     font-weight: 700;
   }
-  select.moment-cena,
-  select#fMoment option[value="Cena (Pre)"] {
+  select.moment-post-pranzo {
+    background-color: #fb923c;
+    color: #000000;
+    font-weight: 700;
+  }
+  select.moment-pre-cena {
+    background-color: #1d4ed8;
+    color: #ffffff;
+    font-weight: 700;
+  }
+  select.moment-neutral {
+    background-color: #f1f5f9;
+    color: #000000;
+    font-weight: 500;
+  }
+
+  select#fMoment option {
+    background-color: #f1f5f9;
+    color: #000000;
+    font-weight: 500;
+  }
+  select#fMoment option[value="Digiuno / mattina"] {
+    background-color: #15803d;
+    color: #ffffff;
+    font-weight: 700;
+  }
+  select#fMoment option[value="Pre Pranzo"] {
+    background-color: #facc15;
+    color: #000000;
+    font-weight: 700;
+  }
+  select#fMoment option[value="Post Pranzo 2h"] {
+    background-color: #fb923c;
+    color: #000000;
+    font-weight: 700;
+  }
+  select#fMoment option[value="Pre Cena"] {
     background-color: #1d4ed8;
     color: #ffffff;
     font-weight: 700;
@@ -142,11 +175,15 @@
     background-color: #15803d;
     color: #ffffff;
   }
-  .badge-pranzo {
+  .badge-pre-pranzo {
     background-color: #facc15;
     color: #000000;
   }
-  .badge-cena {
+  .badge-post-pranzo {
+    background-color: #fb923c;
+    color: #000000;
+  }
+  .badge-pre-cena {
     background-color: #1d4ed8;
     color: #ffffff;
   }
@@ -460,7 +497,7 @@
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    .badge-digiuno, .badge-pranzo, .badge-cena {
+    .badge-digiuno, .badge-pre-pranzo, .badge-post-pranzo, .badge-pre-cena {
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -503,13 +540,13 @@
         <div class="form-group">
           <label for="fMoment">Momento / Pasto *</label>
           <select id="fMoment" class="moment-digiuno" required onchange="updateMomentSelectStyle()">
-            <option value="Digiuno / Colazione (Pre)">Digiuno / Colazione (Pre)</option>
-            <option value="Pranzo (Pre)">Pranzo (Pre)</option>
-            <option value="Cena (Pre)">Cena (Pre)</option>
-            <option value="Colazione (Post 2h)">Colazione (Post 2h)</option>
-            <option value="Pranzo (Post 2h)">Pranzo (Post 2h)</option>
-            <option value="Cena (Post 2h)">Cena (Post 2h)</option>
-            <option value="Notte / Extra">Notte / Extra</option>
+            <option value="Digiuno / mattina">Digiuno / mattina</option>
+            <option value="Post Colazione 2h">Post Colazione 2h</option>
+            <option value="Pre Pranzo">Pre Pranzo</option>
+            <option value="Post Pranzo 2h">Post Pranzo 2h</option>
+            <option value="Pre Cena">Pre Cena</option>
+            <option value="Post Cena">Post Cena</option>
+            <option value="Notte/Extra">Notte/Extra</option>
           </select>
         </div>
         <div class="form-group">
@@ -698,26 +735,36 @@
 
   function updateMomentSelectStyle() {
     const sel = document.getElementById('fMoment');
-    sel.classList.remove('moment-digiuno', 'moment-pranzo', 'moment-cena');
-    if (sel.value === 'Digiuno / Colazione (Pre)') sel.classList.add('moment-digiuno');
-    else if (sel.value === 'Pranzo (Pre)') sel.classList.add('moment-pranzo');
-    else if (sel.value === 'Cena (Pre)') sel.classList.add('moment-cena');
+    sel.classList.remove(
+      'moment-digiuno',
+      'moment-pre-pranzo',
+      'moment-post-pranzo',
+      'moment-pre-cena',
+      'moment-neutral'
+    );
+    if (sel.value === 'Digiuno / mattina') sel.classList.add('moment-digiuno');
+    else if (sel.value === 'Pre Pranzo') sel.classList.add('moment-pre-pranzo');
+    else if (sel.value === 'Post Pranzo 2h') sel.classList.add('moment-post-pranzo');
+    else if (sel.value === 'Pre Cena') sel.classList.add('moment-pre-cena');
+    else sel.classList.add('moment-neutral');
   }
 
   function getMomentBadge(moment) {
-    if (moment === 'Digiuno / Colazione (Pre)') {
+    if (moment === 'Digiuno / mattina') {
       return `<span class="badge-moment badge-digiuno">${moment}</span>`;
     }
-    if (moment === 'Pranzo (Pre)') {
-      return `<span class="badge-moment badge-pranzo">${moment}</span>`;
+    if (moment === 'Pre Pranzo') {
+      return `<span class="badge-moment badge-pre-pranzo">${moment}</span>`;
     }
-    if (moment === 'Cena (Pre)') {
-      return `<span class="badge-moment badge-cena">${moment}</span>`;
+    if (moment === 'Post Pranzo 2h') {
+      return `<span class="badge-moment badge-post-pranzo">${moment}</span>`;
+    }
+    if (moment === 'Pre Cena') {
+      return `<span class="badge-moment badge-pre-cena">${moment}</span>`;
     }
     return moment;
   }
 
-  // Soglie per soggetto diabetico: ipoglicemia < 70 mg/dL, iperglicemia/attenzione > 200 mg/dL
   function isGlucoseOutOfRange(val) {
     if (val === null || val === '' || isNaN(val)) return false;
     const g = Number(val);
@@ -745,7 +792,6 @@
       statusEl.textContent = 'Se su iPad la finestra di stampa non si apre automaticamente, si aprirà una pagina report pulita da condividere o salvare in PDF.';
     } catch (e) {}
 
-    // Fallback utile su iPadOS quando window.print() non apre il dialogo di stampa
     setTimeout(() => {
       const hasFocus = document.hasFocus();
       if (hasFocus) {
@@ -792,8 +838,9 @@
           .out-of-range { color: #b00020 !important; font-weight: 800 !important; background-color: #fdecea !important; text-decoration: underline; }
           .badge-moment { display: inline-block; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
           .badge-digiuno { background-color: #15803d; color: #ffffff; }
-          .badge-pranzo { background-color: #facc15; color: #000000; }
-          .badge-cena { background-color: #1d4ed8; color: #ffffff; }
+          .badge-pre-pranzo { background-color: #facc15; color: #000000; }
+          .badge-post-pranzo { background-color: #fb923c; color: #000000; }
+          .badge-pre-cena { background-color: #1d4ed8; color: #ffffff; }
           .legend-box { margin-top: 10px; font-size: 0.76rem; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 8px; }
           .top-bar { margin-bottom: 14px; display: flex; gap: 10px; }
           .btn { padding: 8px 14px; border-radius: 6px; border: 1px solid #1a5276; background: #1a5276; color: #fff; font-weight: 600; cursor: pointer; }
@@ -876,7 +923,7 @@
     const now = new Date();
     document.getElementById('fDate').value = now.toISOString().split('T')[0];
     document.getElementById('fTime').value = now.toTimeString().slice(0,5);
-    document.getElementById('fMoment').value = 'Digiuno / Colazione (Pre)';
+    document.getElementById('fMoment').value = 'Digiuno / mattina';
     updateMomentSelectStyle();
     document.getElementById('formTitle').textContent = 'Nuova Registrazione';
     document.getElementById('submitBtn').textContent = 'Salva Misurazione';
@@ -992,240 +1039,4 @@
       alert: isBpOutOfRange(r.sys, r.dia)
     }));
     document.getElementById('bpChartContainer').innerHTML = buildDualLineSVG(bpPoints, {
-      width: 440, height: 190, color1: '#1a5276', color2: '#5d6d7e', thresh1: 135, thresh2: 85
-    });
-
-    const wPoints = data.filter(r => r.weight !== null).map(r => ({
-      label: formatDateIT(r.date).slice(0,5),
-      val: r.weight,
-      alert: false
-    }));
-    document.getElementById('weightChartContainer').innerHTML = buildLineSVG(wPoints, {
-      width: 440, height: 190, color: '#117864', unit: 'kg', isWeight: true
-    });
-  }
-
-  function buildLineSVG(points, opts) {
-    if (points.length === 0) {
-      return '<div style="padding:28px; text-align:center; color:#64748b; font-size:0.85rem;">Nessun dato disponibile nel periodo selezionato.</div>';
-    }
-    const { width, height, color, bandMin, bandMax, warnHigh, isWeight } = opts;
-    const padL = 42, padR = 18, padT = 18, padB = 28;
-    const plotW = width - padL - padR;
-    const plotH = height - padT - padB;
-
-    const vals = points.map(p => p.val);
-    let minV = Math.min(...vals);
-    let maxV = Math.max(...vals);
-    if (!isWeight) {
-      minV = Math.min(minV, 60);
-      maxV = Math.max(maxV, 210);
-    } else {
-      minV = Math.floor(minV - 1.5);
-      maxV = Math.ceil(maxV + 1.5);
-    }
-    if (maxV === minV) { maxV += 5; minV -= 5; }
-
-    const getX = i => points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
-    const getY = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
-
-    let svg = `<svg class="trend-svg" viewBox="0 0 ${width} ${height}">`;
-
-    if (bandMin && bandMax) {
-      const yTop = getY(bandMax);
-      const yBot = getY(bandMin);
-      svg += `<rect x="${padL}" y="${yTop}" width="${plotW}" height="${Math.max(0, yBot - yTop)}" fill="#eaf2f8" />`;
-      svg += `<line x1="${padL}" y1="${getY(warnHigh)}" x2="${padL+plotW}" y2="${getY(warnHigh)}" stroke="#b00020" stroke-dasharray="4,3" stroke-width="1.2"/>`;
-    }
-
-    for (let i = 0; i <= 3; i++) {
-      const v = minV + (i / 3) * (maxV - minV);
-      const y = getY(v);
-      svg += `<line x1="${padL}" y1="${y}" x2="${padL+plotW}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
-      svg += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="10" fill="#475569">${isWeight ? v.toFixed(1) : Math.round(v)}</text>`;
-    }
-
-    if (points.length > 1) {
-      const polyPts = points.map((p, i) => `${getX(i).toFixed(1)},${getY(p.val).toFixed(1)}`).join(' ');
-      svg += `<polyline fill="none" stroke="${color}" stroke-width="2.2" points="${polyPts}" />`;
-    }
-
-    const stepLabel = Math.max(1, Math.ceil(points.length / 8));
-    points.forEach((p, i) => {
-      const cx = getX(i);
-      const cy = getY(p.val);
-      const fill = p.alert ? '#b00020' : color;
-      const r = p.alert ? 4.5 : 3.2;
-      svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="white" stroke-width="1"/>`;
-      if (points.length <= 16 || p.alert || i === 0 || i === points.length - 1) {
-        svg += `<text x="${cx}" y="${cy - 7}" text-anchor="middle" font-size="9.5" font-weight="${p.alert ? 'bold' : 'normal'}" fill="${p.alert ? '#b00020' : '#1e293b'}">${p.val}</text>`;
-      }
-      if (i % stepLabel === 0 || i === points.length - 1) {
-        svg += `<text x="${cx}" y="${height - 8}" text-anchor="middle" font-size="9" fill="#475569">${p.label.split(' ')[0]}</text>`;
-      }
-    });
-
-    svg += `</svg>`;
-    return svg;
-  }
-
-  function buildDualLineSVG(points, opts) {
-    if (points.length === 0) {
-      return '<div style="padding:28px; text-align:center; color:#64748b; font-size:0.85rem;">Nessun dato pressorio nel periodo selezionato.</div>';
-    }
-    const { width, height, color1, color2, thresh1, thresh2 } = opts;
-    const padL = 38, padR = 16, padT = 18, padB = 28;
-    const plotW = width - padL - padR;
-    const plotH = height - padT - padB;
-
-    const allV = points.flatMap(p => [p.val1, p.val2]);
-    const minV = Math.min(...allV, 55);
-    const maxV = Math.max(...allV, 150);
-
-    const getX = i => points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
-    const getY = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
-
-    let svg = `<svg class="trend-svg" viewBox="0 0 ${width} ${height}">`;
-
-    svg += `<line x1="${padL}" y1="${getY(thresh1)}" x2="${padL+plotW}" y2="${getY(thresh1)}" stroke="#999" stroke-dasharray="4,3" stroke-width="1"/>`;
-    svg += `<line x1="${padL}" y1="${getY(thresh2)}" x2="${padL+plotW}" y2="${getY(thresh2)}" stroke="#999" stroke-dasharray="2,2" stroke-width="1"/>`;
-
-    for (let i = 0; i <= 3; i++) {
-      const v = minV + (i / 3) * (maxV - minV);
-      const y = getY(v);
-      svg += `<line x1="${padL}" y1="${y}" x2="${padL+plotW}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
-      svg += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="#475569">${Math.round(v)}</text>`;
-    }
-
-    if (points.length > 1) {
-      const pts1 = points.map((p, i) => `${getX(i).toFixed(1)},${getY(p.val1).toFixed(1)}`).join(' ');
-      const pts2 = points.map((p, i) => `${getX(i).toFixed(1)},${getY(p.val2).toFixed(1)}`).join(' ');
-      svg += `<polyline fill="none" stroke="${color1}" stroke-width="2.2" points="${pts1}" />`;
-      svg += `<polyline fill="none" stroke="${color2}" stroke-width="2" stroke-dasharray="4,2" points="${pts2}" />`;
-    }
-
-    const stepLabel = Math.max(1, Math.ceil(points.length / 6));
-    points.forEach((p, i) => {
-      const cx = getX(i);
-      const cy1 = getY(p.val1);
-      const cy2 = getY(p.val2);
-      svg += `<circle cx="${cx}" cy="${cy1}" r="${p.alert ? 4.2 : 3}" fill="${p.alert ? '#b00020' : color1}" />`;
-      svg += `<circle cx="${cx}" cy="${cy2}" r="${p.alert ? 4.2 : 3}" fill="${p.alert ? '#b00020' : color2}" />`;
-      if (points.length <= 12 || p.alert || i === points.length - 1) {
-        svg += `<text x="${cx}" y="${cy1 - 6}" text-anchor="middle" font-size="8.5" font-weight="${p.alert ? 'bold' : 'normal'}" fill="${p.alert ? '#b00020' : '#1e293b'}">${p.val1}/${p.val2}</text>`;
-      }
-      if (i % stepLabel === 0 || i === points.length - 1) {
-        svg += `<text x="${cx}" y="${height - 8}" text-anchor="middle" font-size="9" fill="#475569">${p.label}</text>`;
-      }
-    });
-
-    svg += `</svg>`;
-    return svg;
-  }
-
-  function renderTable(data) {
-    const tbody = document.getElementById('recordsTableBody');
-    if (data.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Nessuna misurazione trovata nel periodo selezionato.</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = data.map(r => {
-      const gOut = isGlucoseOutOfRange(r.glucose);
-      const bpOut = isBpOutOfRange(r.sys, r.dia);
-      const pOut = isPulseOutOfRange(r.pulse);
-
-      const insStr = (r.insRap !== null || r.insBas !== null)
-        ? `${r.insRap ?? '—'} / ${r.insBas ?? '—'}`
-        : '—';
-
-      const bpStr = (r.sys !== null || r.dia !== null)
-        ? `${r.sys ?? '—'}/${r.dia ?? '—'}`
-        : '—';
-
-      return `
-        <tr>
-          <td>${formatDateIT(r.date)}</td>
-          <td>${r.time}</td>
-          <td>${getMomentBadge(r.moment)}</td>
-          <td class="${gOut ? 'out-of-range' : ''}">${r.glucose !== null ? r.glucose : '—'}</td>
-          <td>${insStr}</td>
-          <td class="${bpOut ? 'out-of-range' : ''}">${bpStr}</td>
-          <td class="${pOut ? 'out-of-range' : ''}">${r.pulse !== null ? r.pulse : '—'}</td>
-          <td>${r.weight !== null ? r.weight.toFixed(1) : '—'}</td>
-          <td>${r.notes || ''}</td>
-          <td class="no-print" style="white-space:nowrap;">
-            <button class="btn-edit" onclick="editEntry('${r.id}')">Modifica</button>
-            <button class="btn-danger" onclick="deleteEntry('${r.id}')">Elimina</button>
-          </td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  function openPatientModal() {
-    document.getElementById('pName').value = patient.name || '';
-    document.getElementById('pDob').value = patient.dob || '';
-    document.getElementById('pTherapy').value = patient.therapy || '';
-    document.getElementById('patientModal').classList.add('open');
-  }
-  function closePatientModal() {
-    document.getElementById('patientModal').classList.remove('open');
-  }
-  function savePatientInfo() {
-    patient = {
-      name: document.getElementById('pName').value.trim(),
-      dob: document.getElementById('pDob').value.trim(),
-      therapy: document.getElementById('pTherapy').value.trim()
-    };
-    localStorage.setItem(PATIENT_KEY, JSON.stringify(patient));
-    updatePatientBanner();
-    closePatientModal();
-  }
-  function updatePatientBanner() {
-    document.getElementById('dispName').textContent = patient.name || 'Non specificato';
-    document.getElementById('dispDob').textContent = patient.dob || '—';
-    document.getElementById('dispTherapy').textContent = patient.therapy || '—';
-  }
-
-  function exportBackup() {
-    const payload = { patient, records, exportedAt: new Date().toISOString() };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `backup_libretto_glicemico_${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  function importBackup(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      try {
-        const data = JSON.parse(e.target.result);
-        if (Array.isArray(data.records)) {
-          records = data.records;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-        }
-        if (data.patient) {
-          patient = data.patient;
-          localStorage.setItem(PATIENT_KEY, JSON.stringify(patient));
-          updatePatientBanner();
-        }
-        renderReport();
-        alert('Backup ripristinato con successo!');
-      } catch (err) {
-        alert('File di backup non valido.');
-      }
-    };
-    reader.readAsText(file);
-    event.target.value = '';
-  }
-
-  init();
-</script>
-</body>
-</html>
+      width
