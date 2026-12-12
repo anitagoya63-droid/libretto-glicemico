@@ -323,7 +323,6 @@
     margin-top: 2px;
   }
 
-  /* Riquadro orizzontale medie delle 4 fasce */
   .phase-avg-bar {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -619,7 +618,7 @@
             <option value="Post Pranzo 2h">Post Pranzo 2h</option>
             <option value="Pre Cena">Pre Cena</option>
             <option value="Post Cena">Post Cena</option>
-            <option value="Extra/Peso/altro">Extra/peso/altro</option>
+            <option value="Notte/Extra">Notte/Extra</option>
           </select>
           <span class="moment-indicator ind-digiuno" id="momentIndicator">Digiuno / mattina</span>
         </div>
@@ -628,12 +627,12 @@
           <input type="number" id="fGlucose" min="20" max="600" placeholder="es. 145">
         </div>
         <div class="form-group">
-          <label for="fInsRap">Insulina Rapida (UI)</label>
-          <input type="number" id="fInsRap" step="0.5" min="0" max="150" placeholder="es. 6">
-        </div>
-        <div class="form-group">
           <label for="fInsBas">Insulina Lenta/Basale (UI)</label>
           <input type="number" id="fInsBas" step="0.5" min="0" max="150" placeholder="es. 18">
+        </div>
+        <div class="form-group">
+          <label for="fInsRap">Insulina Rapida (UI)</label>
+          <input type="number" id="fInsRap" step="0.5" min="0" max="150" placeholder="es. 6">
         </div>
         <div class="form-group">
           <label for="fSys">Pressione Max / Sistolica</label>
@@ -753,7 +752,7 @@
             <th>Ora</th>
             <th>Momento</th>
             <th>Glicemia<br>(mg/dL)</th>
-            <th>Insulina<br>(Rap / Bas)</th>
+            <th>Insulina<br>(Bas / Rap)</th>
             <th>Pressione<br>(mmHg)</th>
             <th>Peso<br>(kg)</th>
             <th>Note / Terapia</th>
@@ -888,8 +887,8 @@
   function setDefaultDateTimeAndInsulin() {
     document.getElementById('fDate').value = getTodayLocalISO();
     document.getElementById('fTime').value = getNowLocalTime();
-    document.getElementById('fInsRap').value = lastInsulin.insRap !== null ? lastInsulin.insRap : '';
     document.getElementById('fInsBas').value = lastInsulin.insBas !== null ? lastInsulin.insBas : '';
+    document.getElementById('fInsRap').value = lastInsulin.insRap !== null ? lastInsulin.insRap : '';
   }
 
   function bindEvents() {
@@ -956,22 +955,6 @@
       sel.classList.add('moment-neutral');
       ind.classList.add('ind-neutral');
     }
-  }
-
-  function getMomentBadge(moment) {
-    if (moment === 'Digiuno / mattina') {
-      return `<span class="badge-moment badge-digiuno">${moment}</span>`;
-    }
-    if (moment === 'Pre Pranzo') {
-      return `<span class="badge-moment badge-pre-pranzo">${moment}</span>`;
-    }
-    if (moment === 'Post Pranzo 2h') {
-      return `<span class="badge-moment badge-post-pranzo">${moment}</span>`;
-    }
-    if (moment === 'Pre Cena') {
-      return `<span class="badge-moment badge-pre-cena">${moment}</span>`;
-    }
-    return moment;
   }
 
   function isGlucoseOutOfRange(val) {
@@ -1067,8 +1050,8 @@
     const existingId = document.getElementById('editId').value;
     const isUpdate = Boolean(existingId);
     const id = existingId || Date.now().toString();
-    const insRapVal = document.getElementById('fInsRap').value !== '' ? Number(document.getElementById('fInsRap').value) : null;
     const insBasVal = document.getElementById('fInsBas').value !== '' ? Number(document.getElementById('fInsBas').value) : null;
+    const insRapVal = document.getElementById('fInsRap').value !== '' ? Number(document.getElementById('fInsRap').value) : null;
 
     const entry = {
       id,
@@ -1076,15 +1059,15 @@
       time: document.getElementById('fTime').value,
       moment: document.getElementById('fMoment').value,
       glucose: document.getElementById('fGlucose').value !== '' ? Number(document.getElementById('fGlucose').value) : null,
-      insRap: insRapVal,
       insBas: insBasVal,
+      insRap: insRapVal,
       sys: document.getElementById('fSys').value !== '' ? Number(document.getElementById('fSys').value) : null,
       dia: document.getElementById('fDia').value !== '' ? Number(document.getElementById('fDia').value) : null,
       weight: document.getElementById('fWeight').value !== '' ? Number(document.getElementById('fWeight').value) : null,
       notes: document.getElementById('fNotes').value.trim()
     };
 
-    lastInsulin = { insRap: insRapVal, insBas: insBasVal };
+    lastInsulin = { insBas: insBasVal, insRap: insRapVal };
     try {
       localStorage.setItem(INSULIN_KEY, JSON.stringify(lastInsulin));
     } catch (err) {}
@@ -1114,8 +1097,8 @@
     document.getElementById('fMoment').value = r.moment;
     updateMomentSelectStyle();
     document.getElementById('fGlucose').value = r.glucose ?? '';
-    document.getElementById('fInsRap').value = r.insRap ?? '';
     document.getElementById('fInsBas').value = r.insBas ?? '';
+    document.getElementById('fInsRap').value = r.insRap ?? '';
     document.getElementById('fSys').value = r.sys ?? '';
     document.getElementById('fDia').value = r.dia ?? '';
     document.getElementById('fWeight').value = r.weight ?? '';
@@ -1329,13 +1312,11 @@
 
     let svg = `<svg class="trend-svg" viewBox="0 0 ${width} ${height}">`;
 
-    // Fascia target 70 - 200
     const yTop = getY(bandMax);
     const yBot = getY(bandMin);
     svg += `<rect x="${padL}" y="${yTop}" width="${plotW}" height="${Math.max(0, yBot - yTop)}" fill="#f1f5f9" />`;
     svg += `<line x1="${padL}" y1="${getY(warnHigh)}" x2="${padL + plotW}" y2="${getY(warnHigh)}" stroke="#b00020" stroke-dasharray="5,3" stroke-width="1.4"/>`;
 
-    // Griglia orizzontale
     for (let i = 0; i <= 4; i++) {
       const v = minV + (i / 4) * (maxV - minV);
       const y = getY(v);
@@ -1343,7 +1324,6 @@
       svg += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="10" fill="#475569">${Math.round(v)}</text>`;
     }
 
-    // Etichette asse X (date)
     const stepLabel = Math.max(1, Math.ceil(dates.length / 10));
     dates.forEach((d, idx) => {
       if (idx % stepLabel === 0 || idx === dates.length - 1) {
@@ -1351,7 +1331,6 @@
       }
     });
 
-    // Disegna le 4 serie
     FOUR_PHASES.forEach(phase => {
       const pts = [];
       dates.forEach((d, idx) => {
@@ -1496,8 +1475,8 @@
       const gOut = isGlucoseOutOfRange(r.glucose);
       const bpOut = isBpOutOfRange(r.sys, r.dia);
 
-      const insStr = (r.insRap !== null && r.insRap !== undefined) || (r.insBas !== null && r.insBas !== undefined)
-        ? `${r.insRap ?? '—'} / ${r.insBas ?? '—'}`
+      const insStr = (r.insBas !== null && r.insBas !== undefined) || (r.insRap !== null && r.insRap !== undefined)
+        ? `${r.insBas ?? '—'} / ${r.insRap ?? '—'}`
         : '—';
 
       const bpStr = (r.sys !== null && r.sys !== undefined) || (r.dia !== null && r.dia !== undefined)
@@ -1512,7 +1491,7 @@
         <tr>
           <td>${formatDateIT(r.date)}</td>
           <td>${r.time || ''}</td>
-          <td>${getMomentBadge(r.moment)}</td>
+          <td>${r.moment || ''}</td>
           <td class="${gOut ? 'out-of-range' : ''}">${r.glucose !== null && r.glucose !== undefined ? r.glucose : '—'}</td>
           <td>${insStr}</td>
           <td class="${bpOut ? 'out-of-range' : ''}">${bpStr}</td>
