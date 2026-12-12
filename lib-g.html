@@ -219,6 +219,13 @@
     border: 1px solid var(--border);
   }
   .btn-outline:hover { background: #f1f5f9; }
+  .btn-reset-all {
+    background: #dc2626;
+    color: #ffffff;
+  }
+  .btn-reset-all:hover {
+    background: #b91c1c;
+  }
   .btn-danger {
     background: #fee2e2;
     color: #991b1b;
@@ -231,6 +238,18 @@
     padding: 4px 8px;
     font-size: 0.78rem;
     margin-right: 4px;
+  }
+  .btn-toggle {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid #93c5fd;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .btn-toggle:hover {
+    background: #dbeafe;
   }
 
   .save-feedback {
@@ -421,6 +440,26 @@
     display: block;
   }
 
+  /* Gruppo comprimibile tabella compatta del report */
+  .compact-group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+  .compact-group-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .compact-group-body.collapsed {
+    display: none;
+  }
+
   .table-wrap {
     overflow-x: auto;
   }
@@ -447,7 +486,6 @@
     background: #f8fafc;
   }
 
-  /* Tabella compatta del report stile medico */
   table.report-compact-table th {
     background: #ffffff;
     color: #0f172a;
@@ -524,6 +562,9 @@
     }
     .no-print {
       display: none !important;
+    }
+    .compact-group-body {
+      display: block !important;
     }
     .container {
       max-width: 100% !important;
@@ -612,6 +653,7 @@
     <button type="button" class="btn-outline" id="btnPatient">Dati Paziente</button>
     <button type="button" class="btn-outline" id="btnExport">Esporta Backup</button>
     <button type="button" class="btn-outline" id="btnImportTrigger">Importa Backup</button>
+    <button type="button" class="btn-reset-all" id="btnResetBook">Azzera libretto</button>
     <input type="file" id="importFile" accept=".json" style="display:none">
   </div>
 </header>
@@ -768,21 +810,27 @@
       </div>
     </div>
 
-    <!-- TABELLA COMPATTA DEL REPORT PER IL MEDICO -->
-    <div class="table-wrap">
-      <table class="report-compact-table">
-        <thead>
-          <tr>
-            <th>DATA</th>
-            <th style="text-align:right;">DIGIUNO</th>
-            <th style="text-align:right;">PRE PASTO</th>
-            <th style="text-align:right;">2H DOPO</th>
-            <th style="text-align:right;">PRE CENA</th>
-            <th style="text-align:right;">MEDIA GIORNALIERA</th>
-          </tr>
-        </thead>
-        <tbody id="reportTableBody"></tbody>
-      </table>
+    <!-- GRUPPO COMPRIMIBILE (+ / -) TABELLA COMPATTA DEL REPORT -->
+    <div class="compact-group-header no-print">
+      <span class="compact-group-title">Prospetto Giornaliero per il Medico (visibile in stampa/PDF)</span>
+      <button type="button" class="btn-toggle" id="btnToggleCompact" aria-expanded="false" title="Apri o chiudi prospetto giornaliero">+</button>
+    </div>
+    <div class="compact-group-body collapsed" id="compactGroupBody">
+      <div class="table-wrap">
+        <table class="report-compact-table">
+          <thead>
+            <tr>
+              <th>DATA</th>
+              <th style="text-align:right;">DIGIUNO</th>
+              <th style="text-align:right;">PRE PASTO</th>
+              <th style="text-align:right;">2H DOPO</th>
+              <th style="text-align:right;">PRE CENA</th>
+              <th style="text-align:right;">MEDIA GIORNALIERA</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="legend-box">
@@ -860,7 +908,7 @@
   let lastInsulin = { insRap: null, insBas: null };
   let feedbackTimer = null;
 
-  function playConfirmationBeep(isUpdate) {
+  function playTone(freq, durationSec, gainPeak) {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
@@ -868,14 +916,22 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(isUpdate ? 660 : 880, ctx.currentTime);
-      gain.gain.setValueAtTime(0.18, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(gainPeak || 0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationSec);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
-      osc.stop(ctx.currentTime + 0.19);
+      osc.stop(ctx.currentTime + durationSec + 0.01);
     } catch (e) {}
+  }
+
+  function playConfirmationBeep(isUpdate) {
+    playTone(isUpdate ? 660 : 880, 0.18, 0.18);
+  }
+
+  function playWarningBeep() {
+    playTone(340, 0.24, 0.25);
   }
 
   function showSaveFeedback(text, isUpdate) {
@@ -940,6 +996,38 @@
     document.getElementById('fInsRap').value = lastInsulin.insRap !== null ? lastInsulin.insRap : '';
   }
 
+  function toggleCompactGroup() {
+    const body = document.getElementById('compactGroupBody');
+    const btn = document.getElementById('btnToggleCompact');
+    const isCollapsed = body.classList.toggle('collapsed');
+    btn.textContent = isCollapsed ? '+' : '-';
+    btn.setAttribute('aria-expanded', String(!isCollapsed));
+  }
+
+  function resetEntireBook() {
+    if (!records.length) {
+      alert('Il libretto non contiene registrazioni da svuotare.');
+      return;
+    }
+    playWarningBeep();
+    const confirmed = confirm(
+      'ATTENZIONE: stai per eliminare TUTTE le registrazioni del libretto (' +
+      records.length +
+      ' misurazioni).\n\n' +
+      'Prima di procedere assicurati di aver fatto un backup con "Esporta Backup".\n\n' +
+      'Vuoi davvero svuotare tutto il libretto?'
+    );
+    if (!confirmed) return;
+
+    records = [];
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    } catch (err) {}
+    resetForm();
+    renderReport();
+    showSaveFeedback('Libretto azzerato!', true);
+  }
+
   function bindEvents() {
     document.getElementById('entryForm').addEventListener('submit', saveEntry);
     document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
@@ -953,6 +1041,9 @@
     document.getElementById('btnAll').addEventListener('click', () => setQuickRange(0));
 
     document.getElementById('btnPrintReport').addEventListener('click', handlePrintReport);
+    document.getElementById('btnToggleCompact').addEventListener('click', toggleCompactGroup);
+    document.getElementById('btnResetBook').addEventListener('click', resetEntireBook);
+
     document.getElementById('btnPatient').addEventListener('click', openPatientModal);
     document.getElementById('btnClosePatient').addEventListener('click', closePatientModal);
     document.getElementById('btnSavePatient').addEventListener('click', savePatientInfo);
@@ -1052,6 +1143,7 @@
         <style>
           body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1e293b; margin: 16px; }
           .no-print { display: none !important; }
+          .compact-group-body { display: block !important; }
           .report-header { border-bottom: 2px solid #1a5276; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
           .report-header h2 { margin: 0; font-size: 1.25rem; color: #1a5276; }
           .patient-info-box { background: #eaf2f8; border-left: 4px solid #1a5276; padding: 8px 12px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 16px; }
