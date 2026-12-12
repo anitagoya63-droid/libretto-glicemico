@@ -77,6 +77,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .form-grid {
@@ -111,7 +113,7 @@
     box-shadow: 0 0 0 2px rgba(46,134,193,0.15);
   }
 
-  /* Colorazione solo delle voci richieste nel dropdown */
+  /* Colorazione del select e indicatore visibile anche su iPad */
   select.moment-digiuno {
     background-color: #15803d;
     color: #ffffff;
@@ -164,6 +166,21 @@
     font-weight: 700;
   }
 
+  .moment-indicator {
+    margin-top: 6px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-block;
+    width: fit-content;
+  }
+  .ind-digiuno { background-color: #15803d; color: #ffffff; }
+  .ind-pre-pranzo { background-color: #facc15; color: #000000; }
+  .ind-post-pranzo { background-color: #fb923c; color: #000000; }
+  .ind-pre-cena { background-color: #1d4ed8; color: #ffffff; }
+  .ind-neutral { background-color: #f1f5f9; color: #000000; border: 1px solid #cbd5e1; }
+
   .badge-moment {
     display: inline-block;
     padding: 3px 8px;
@@ -171,22 +188,10 @@
     font-size: 0.8rem;
     font-weight: 700;
   }
-  .badge-digiuno {
-    background-color: #15803d;
-    color: #ffffff;
-  }
-  .badge-pre-pranzo {
-    background-color: #facc15;
-    color: #000000;
-  }
-  .badge-post-pranzo {
-    background-color: #fb923c;
-    color: #000000;
-  }
-  .badge-pre-cena {
-    background-color: #1d4ed8;
-    color: #ffffff;
-  }
+  .badge-digiuno { background-color: #15803d; color: #ffffff; }
+  .badge-pre-pranzo { background-color: #facc15; color: #000000; }
+  .badge-post-pranzo { background-color: #fb923c; color: #000000; }
+  .badge-pre-cena { background-color: #1d4ed8; color: #ffffff; }
 
   .btn-row {
     display: flex;
@@ -512,10 +517,10 @@
     <p>Diario clinico permanente con reportistica stampabile e analisi trend</p>
   </div>
   <div style="display:flex; gap:8px; flex-wrap:wrap;">
-    <button class="btn-outline" onclick="openPatientModal()">Dati Paziente</button>
-    <button class="btn-outline" onclick="exportBackup()">Esporta Backup</button>
-    <button class="btn-outline" onclick="document.getElementById('importFile').click()">Importa Backup</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+    <button type="button" class="btn-outline" id="btnPatient">Dati Paziente</button>
+    <button type="button" class="btn-outline" id="btnExport">Esporta Backup</button>
+    <button type="button" class="btn-outline" id="btnImportTrigger">Importa Backup</button>
+    <input type="file" id="importFile" accept=".json" style="display:none">
   </div>
 </header>
 
@@ -526,7 +531,7 @@
     <div class="card-title">
       <span id="formTitle">Nuova Registrazione</span>
     </div>
-    <form id="entryForm" onsubmit="saveEntry(event)">
+    <form id="entryForm">
       <input type="hidden" id="editId" value="">
       <div class="form-grid">
         <div class="form-group">
@@ -539,7 +544,7 @@
         </div>
         <div class="form-group">
           <label for="fMoment">Momento / Pasto *</label>
-          <select id="fMoment" class="moment-digiuno" required onchange="updateMomentSelectStyle()">
+          <select id="fMoment" class="moment-digiuno" required>
             <option value="Digiuno / mattina">Digiuno / mattina</option>
             <option value="Post Colazione 2h">Post Colazione 2h</option>
             <option value="Pre Pranzo">Pre Pranzo</option>
@@ -548,6 +553,7 @@
             <option value="Post Cena">Post Cena</option>
             <option value="Notte/Extra">Notte/Extra</option>
           </select>
+          <span class="moment-indicator ind-digiuno" id="momentIndicator">Digiuno / mattina</span>
         </div>
         <div class="form-group">
           <label for="fGlucose">Glicemia (mg/dL)</label>
@@ -584,7 +590,7 @@
       </div>
       <div class="btn-row">
         <button type="submit" class="btn-primary" id="submitBtn">Salva Misurazione</button>
-        <button type="button" class="btn-outline" id="cancelEditBtn" style="display:none;" onclick="resetForm()">Annulla Modifica</button>
+        <button type="button" class="btn-outline" id="cancelEditBtn" style="display:none;">Annulla Modifica</button>
       </div>
     </form>
   </div>
@@ -595,19 +601,19 @@
       <div class="filter-inputs">
         <div class="form-group">
           <label for="filterFrom">Dal giorno</label>
-          <input type="date" id="filterFrom" onchange="renderReport()">
+          <input type="date" id="filterFrom">
         </div>
         <div class="form-group">
           <label for="filterTo">Al giorno</label>
-          <input type="date" id="filterTo" onchange="renderReport()">
+          <input type="date" id="filterTo">
         </div>
-        <button type="button" class="btn-outline" onclick="setQuickRange(7)">Ultimi 7 gg</button>
-        <button type="button" class="btn-outline" onclick="setQuickRange(14)">Ultimi 14 gg</button>
-        <button type="button" class="btn-outline" onclick="setQuickRange(30)">Ultimi 30 gg</button>
-        <button type="button" class="btn-outline" onclick="setQuickRange(0)">Tutto</button>
+        <button type="button" class="btn-outline" id="btn7d">Ultimi 7 gg</button>
+        <button type="button" class="btn-outline" id="btn14d">Ultimi 14 gg</button>
+        <button type="button" class="btn-outline" id="btn30d">Ultimi 30 gg</button>
+        <button type="button" class="btn-outline" id="btnAll">Tutto</button>
       </div>
       <div>
-        <button type="button" class="btn-accent" onclick="handlePrintReport()">Stampa Report / Salva PDF</button>
+        <button type="button" class="btn-accent" id="btnPrintReport">Stampa Report / Salva PDF</button>
       </div>
     </div>
     <div class="print-help-note" id="printStatusMsg">
@@ -698,20 +704,20 @@
   <div class="modal">
     <h3 style="margin-top:0; color:var(--primary);">Anagrafica Paziente (Intestazione Report)</h3>
     <div class="form-group" style="margin-bottom:10px;">
-      <label>Nome e Cognome</label>
+      <label for="pName">Nome e Cognome</label>
       <input type="text" id="pName" placeholder="es. Mario Rossi">
     </div>
     <div class="form-group" style="margin-bottom:10px;">
-      <label>Data di Nascita / Età</label>
+      <label for="pDob">Data di Nascita / Età</label>
       <input type="text" id="pDob" placeholder="es. 14/05/1962">
     </div>
     <div class="form-group" style="margin-bottom:14px;">
-      <label>Note Cliniche / Schema Terapeutico</label>
+      <label for="pTherapy">Note Cliniche / Schema Terapeutico</label>
       <input type="text" id="pTherapy" placeholder="es. Diabete Tipo 2">
     </div>
     <div class="btn-row" style="justify-content:flex-end;">
-      <button type="button" class="btn-outline" onclick="closePatientModal()">Chiudi</button>
-      <button type="button" class="btn-primary" onclick="savePatientInfo()">Salva Anagrafica</button>
+      <button type="button" class="btn-outline" id="btnClosePatient">Chiudi</button>
+      <button type="button" class="btn-primary" id="btnSavePatient">Salva Anagrafica</button>
     </div>
   </div>
 </div>
@@ -719,15 +725,91 @@
 <script>
   const STORAGE_KEY = 'libretto_glicemico_v1';
   const PATIENT_KEY = 'libretto_paziente_v1';
+  const INSULIN_KEY = 'libretto_insulina_last_v1';
 
-  let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-  let patient = JSON.parse(localStorage.getItem(PATIENT_KEY) || '{"name":"","dob":"","therapy":""}');
+  let records = [];
+  let patient = { name: '', dob: '', therapy: '' };
+  let lastInsulin = { insRap: null, insBas: null };
+
+  function loadStorageSafe() {
+    try {
+      const r = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      records = Array.isArray(r) ? r : [];
+    } catch (err) {
+      records = [];
+    }
+    try {
+      const p = JSON.parse(localStorage.getItem(PATIENT_KEY) || '{}');
+      patient = {
+        name: p.name || '',
+        dob: p.dob || '',
+        therapy: p.therapy || ''
+      };
+    } catch (err) {
+      patient = { name: '', dob: '', therapy: '' };
+    }
+    try {
+      const ins = JSON.parse(localStorage.getItem(INSULIN_KEY) || '{}');
+      lastInsulin = {
+        insRap: ins.insRap !== undefined && ins.insRap !== null ? ins.insRap : null,
+        insBas: ins.insBas !== undefined && ins.insBas !== null ? ins.insBas : null
+      };
+    } catch (err) {
+      lastInsulin = { insRap: null, insBas: null };
+    }
+  }
+
+  function getTodayLocalISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function getNowLocalTime() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
+  }
+
+  function setDefaultDateTimeAndInsulin() {
+    document.getElementById('fDate').value = getTodayLocalISO();
+    document.getElementById('fTime').value = getNowLocalTime();
+    document.getElementById('fInsRap').value = lastInsulin.insRap !== null ? lastInsulin.insRap : '';
+    document.getElementById('fInsBas').value = lastInsulin.insBas !== null ? lastInsulin.insBas : '';
+  }
+
+  function bindEvents() {
+    document.getElementById('entryForm').addEventListener('submit', saveEntry);
+    document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+    document.getElementById('fMoment').addEventListener('change', updateMomentSelectStyle);
+
+    document.getElementById('filterFrom').addEventListener('change', renderReport);
+    document.getElementById('filterTo').addEventListener('change', renderReport);
+    document.getElementById('btn7d').addEventListener('click', () => setQuickRange(7));
+    document.getElementById('btn14d').addEventListener('click', () => setQuickRange(14));
+    document.getElementById('btn30d').addEventListener('click', () => setQuickRange(30));
+    document.getElementById('btnAll').addEventListener('click', () => setQuickRange(0));
+
+    document.getElementById('btnPrintReport').addEventListener('click', handlePrintReport);
+    document.getElementById('btnPatient').addEventListener('click', openPatientModal);
+    document.getElementById('btnClosePatient').addEventListener('click', closePatientModal);
+    document.getElementById('btnSavePatient').addEventListener('click', savePatientInfo);
+
+    document.getElementById('btnExport').addEventListener('click', exportBackup);
+    document.getElementById('btnImportTrigger').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+    document.getElementById('importFile').addEventListener('change', importBackup);
+  }
 
   function init() {
-    const now = new Date();
-    document.getElementById('fDate').value = now.toISOString().split('T')[0];
-    document.getElementById('fTime').value = now.toTimeString().slice(0,5);
-    document.getElementById('printDateLabel').textContent = now.toLocaleDateString('it-IT');
+    loadStorageSafe();
+    bindEvents();
+    document.getElementById('printDateLabel').textContent = new Date().toLocaleDateString('it-IT');
+    setDefaultDateTimeAndInsulin();
     updateMomentSelectStyle();
     updatePatientBanner();
     renderReport();
@@ -735,6 +817,8 @@
 
   function updateMomentSelectStyle() {
     const sel = document.getElementById('fMoment');
+    const ind = document.getElementById('momentIndicator');
+
     sel.classList.remove(
       'moment-digiuno',
       'moment-pre-pranzo',
@@ -742,11 +826,25 @@
       'moment-pre-cena',
       'moment-neutral'
     );
-    if (sel.value === 'Digiuno / mattina') sel.classList.add('moment-digiuno');
-    else if (sel.value === 'Pre Pranzo') sel.classList.add('moment-pre-pranzo');
-    else if (sel.value === 'Post Pranzo 2h') sel.classList.add('moment-post-pranzo');
-    else if (sel.value === 'Pre Cena') sel.classList.add('moment-pre-cena');
-    else sel.classList.add('moment-neutral');
+    ind.className = 'moment-indicator';
+    ind.textContent = sel.value;
+
+    if (sel.value === 'Digiuno / mattina') {
+      sel.classList.add('moment-digiuno');
+      ind.classList.add('ind-digiuno');
+    } else if (sel.value === 'Pre Pranzo') {
+      sel.classList.add('moment-pre-pranzo');
+      ind.classList.add('ind-pre-pranzo');
+    } else if (sel.value === 'Post Pranzo 2h') {
+      sel.classList.add('moment-post-pranzo');
+      ind.classList.add('ind-post-pranzo');
+    } else if (sel.value === 'Pre Cena') {
+      sel.classList.add('moment-pre-cena');
+      ind.classList.add('ind-pre-cena');
+    } else {
+      sel.classList.add('moment-neutral');
+      ind.classList.add('ind-neutral');
+    }
   }
 
   function getMomentBadge(moment) {
@@ -772,15 +870,15 @@
   }
 
   function isBpOutOfRange(sys, dia) {
-    const s = sys ? Number(sys) : null;
-    const d = dia ? Number(dia) : null;
+    const s = sys !== null && sys !== '' ? Number(sys) : null;
+    const d = dia !== null && dia !== '' ? Number(dia) : null;
     if (s !== null && (s >= 135 || s < 90)) return true;
     if (d !== null && (d >= 85 || d < 60)) return true;
     return false;
   }
 
   function isPulseOutOfRange(pulse) {
-    if (!pulse) return false;
+    if (pulse === null || pulse === '' || isNaN(pulse)) return false;
     const p = Number(pulse);
     return p < 50 || p > 100;
   }
@@ -793,8 +891,7 @@
     } catch (e) {}
 
     setTimeout(() => {
-      const hasFocus = document.hasFocus();
-      if (hasFocus) {
+      if (document.hasFocus()) {
         openPrintableWindow();
       }
     }, 350);
@@ -860,20 +957,28 @@
   function saveEntry(e) {
     e.preventDefault();
     const id = document.getElementById('editId').value || Date.now().toString();
+    const insRapVal = document.getElementById('fInsRap').value !== '' ? Number(document.getElementById('fInsRap').value) : null;
+    const insBasVal = document.getElementById('fInsBas').value !== '' ? Number(document.getElementById('fInsBas').value) : null;
+
     const entry = {
       id,
       date: document.getElementById('fDate').value,
       time: document.getElementById('fTime').value,
       moment: document.getElementById('fMoment').value,
-      glucose: document.getElementById('fGlucose').value ? Number(document.getElementById('fGlucose').value) : null,
-      insRap: document.getElementById('fInsRap').value ? Number(document.getElementById('fInsRap').value) : null,
-      insBas: document.getElementById('fInsBas').value ? Number(document.getElementById('fInsBas').value) : null,
-      sys: document.getElementById('fSys').value ? Number(document.getElementById('fSys').value) : null,
-      dia: document.getElementById('fDia').value ? Number(document.getElementById('fDia').value) : null,
-      pulse: document.getElementById('fPulse').value ? Number(document.getElementById('fPulse').value) : null,
-      weight: document.getElementById('fWeight').value ? Number(document.getElementById('fWeight').value) : null,
+      glucose: document.getElementById('fGlucose').value !== '' ? Number(document.getElementById('fGlucose').value) : null,
+      insRap: insRapVal,
+      insBas: insBasVal,
+      sys: document.getElementById('fSys').value !== '' ? Number(document.getElementById('fSys').value) : null,
+      dia: document.getElementById('fDia').value !== '' ? Number(document.getElementById('fDia').value) : null,
+      pulse: document.getElementById('fPulse').value !== '' ? Number(document.getElementById('fPulse').value) : null,
+      weight: document.getElementById('fWeight').value !== '' ? Number(document.getElementById('fWeight').value) : null,
       notes: document.getElementById('fNotes').value.trim()
     };
+
+    lastInsulin = { insRap: insRapVal, insBas: insBasVal };
+    try {
+      localStorage.setItem(INSULIN_KEY, JSON.stringify(lastInsulin));
+    } catch (err) {}
 
     const idx = records.findIndex(r => r.id === id);
     if (idx >= 0) {
@@ -882,7 +987,10 @@
       records.push(entry);
     }
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    } catch (err) {}
+
     resetForm();
     renderReport();
   }
@@ -913,18 +1021,26 @@
   function deleteEntry(id) {
     if (!confirm('Eliminare questa misurazione dal libretto?')) return;
     records = records.filter(r => r.id !== id);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    } catch (err) {}
     renderReport();
   }
 
   function resetForm() {
-    document.getElementById('entryForm').reset();
+    document.getElementById('fEditIdReset')?.remove();
     document.getElementById('editId').value = '';
-    const now = new Date();
-    document.getElementById('fDate').value = now.toISOString().split('T')[0];
-    document.getElementById('fTime').value = now.toTimeString().slice(0,5);
+    document.getElementById('fGlucose').value = '';
+    document.getElementById('fSys').value = '';
+    document.getElementById('fDia').value = '';
+    document.getElementById('fPulse').value = '';
+    document.getElementById('fWeight').value = '';
+    document.getElementById('fNotes').value = '';
     document.getElementById('fMoment').value = 'Digiuno / mattina';
+
+    setDefaultDateTimeAndInsulin();
     updateMomentSelectStyle();
+
     document.getElementById('formTitle').textContent = 'Nuova Registrazione';
     document.getElementById('submitBtn').textContent = 'Salva Misurazione';
     document.getElementById('cancelEditBtn').style.display = 'none';
@@ -940,16 +1056,20 @@
       const end = new Date();
       const start = new Date();
       start.setDate(end.getDate() - days);
-      toInput.value = end.toISOString().split('T')[0];
-      fromInput.value = start.toISOString().split('T')[0];
+      const sy = start.getFullYear();
+      const sm = String(start.getMonth() + 1).padStart(2, '0');
+      const sd = String(start.getDate()).padStart(2, '0');
+      toInput.value = getTodayLocalISO();
+      fromInput.value = `${sy}-${sm}-${sd}`;
     }
     renderReport();
   }
 
   function formatDateIT(isoStr) {
     if (!isoStr) return '';
-    const [y, m, d] = isoStr.split('-');
-    return `${d}/${m}/${y}`;
+    const parts = isoStr.split('-');
+    if (parts.length !== 3) return isoStr;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
   }
 
   function renderReport() {
@@ -964,7 +1084,7 @@
 
     const filtered = records
       .filter(r => (!fromVal || r.date >= fromVal) && (!toVal || r.date <= toVal))
-      .sort((a, b) => (a.date + 'T' + a.time).localeCompare(b.date + 'T' + b.time));
+      .sort((a, b) => ((a.date || '') + 'T' + (a.time || '')).localeCompare((b.date || '') + 'T' + (b.time || '')));
 
     renderKPIs(filtered);
     renderCharts(filtered);
@@ -972,36 +1092,42 @@
   }
 
   function renderKPIs(data) {
-    const gList = data.filter(r => r.glucose !== null).map(r => r.glucose);
-    const outG = data.filter(r => r.glucose !== null && isGlucoseOutOfRange(r.glucose)).length;
-    const sysList = data.filter(r => r.sys !== null).map(r => r.sys);
-    const diaList = data.filter(r => r.dia !== null).map(r => r.dia);
-    const wList = data.filter(r => r.weight !== null).map(r => r.weight);
+    const gList = data.filter(r => r.glucose !== null && r.glucose !== undefined).map(r => Number(r.glucose));
+    const outG = gList.filter(g => isGlucoseOutOfRange(g)).length;
+    const sysList = data.filter(r => r.sys !== null && r.sys !== undefined).map(r => Number(r.sys));
+    const diaList = data.filter(r => r.dia !== null && r.dia !== undefined).map(r => Number(r.dia));
+    const wList = data.filter(r => r.weight !== null && r.weight !== undefined).map(r => Number(r.weight));
 
-    const gAvg = gList.length ? Math.round(gList.reduce((a,b)=>a+b,0)/gList.length) : '—';
-    const gMin = gList.length ? Math.min(...gList) : '—';
-    const gMax = gList.length ? Math.max(...gList) : '—';
-    const gmi = gList.length ? (3.31 + 0.02392 * gAvg).toFixed(1) + '%' : '—';
-    const avgStatus = gAvg === '—' ? '' : (gAvg <= 200 ? 'Media entro soglia (<200)' : 'Media sopra soglia (>200)');
+    const gAvg = gList.length ? Math.round(gList.reduce((a, b) => a + b, 0) / gList.length) : null;
+    const gMin = gList.length ? Math.min(...gList) : null;
+    const gMax = gList.length ? Math.max(...gList) : null;
+    const gmi = gAvg !== null ? (3.31 + 0.02392 * gAvg).toFixed(1) + '%' : '—';
+
+    let gSubText = 'Nessuna glicemia';
+    if (gAvg !== null) {
+      const mediaMsg = gAvg <= 200 ? 'Media entro soglia (<200)' : 'Media sopra soglia (>200)';
+      gSubText = `${mediaMsg} | Min: ${gMin} - Max: ${gMax} (${gList.length} ril.)`;
+    }
 
     const bpAvg = (sysList.length && diaList.length)
-      ? `${Math.round(sysList.reduce((a,b)=>a+b,0)/sysList.length)}/${Math.round(diaList.reduce((a,b)=>a+b,0)/diaList.length)}`
+      ? `${Math.round(sysList.reduce((a, b) => a + b, 0) / sysList.length)}/${Math.round(diaList.reduce((a, b) => a + b, 0) / diaList.length)}`
       : '—';
 
-    let wLatest = '—', wDiff = 'Nessuna variazione';
+    let wLatest = '—';
+    let wDiff = 'Nessuna variazione';
     if (wList.length) {
       wLatest = wList[wList.length - 1].toFixed(1) + ' kg';
       if (wList.length > 1) {
-        const diff = (wList[wList.length - 1] - wList[0]).toFixed(1);
-        wDiff = (diff > 0 ? `+${diff}` : diff) + ' kg nel periodo';
+        const diffNum = Number((wList[wList.length - 1] - wList[0]).toFixed(1));
+        wDiff = (diffNum > 0 ? `+${diffNum}` : `${diffNum}`) + ' kg nel periodo';
       }
     }
 
     document.getElementById('kpiGrid').innerHTML = `
       <div class="kpi-box">
         <div class="kpi-label">Glicemia Media</div>
-        <div class="kpi-val ${gAvg !== '—' && gAvg > 200 ? 'out-of-range' : ''}">${gAvg} ${gAvg !== '—' ? 'mg/dL' : ''}</div>
-        <div class="kpi-sub">${avgStatus || 'Min: ' + gMin + ' | Max: ' + gMax} (${gList.length} ril.)</div>
+        <div class="kpi-val ${gAvg !== null && gAvg > 200 ? 'out-of-range' : ''}">${gAvg !== null ? gAvg + ' mg/dL' : '—'}</div>
+        <div class="kpi-sub">${gSubText}</div>
       </div>
       <div class="kpi-box">
         <div class="kpi-label">HbA1c Stimata / Fuori Soglia</div>
@@ -1022,21 +1148,270 @@
   }
 
   function renderCharts(data) {
-    const gPoints = data.filter(r => r.glucose !== null).map(r => ({
-      label: formatDateIT(r.date).slice(0,5) + ' ' + r.time,
-      val: r.glucose,
+    const gPoints = data.filter(r => r.glucose !== null && r.glucose !== undefined).map(r => ({
+      label: formatDateIT(r.date).slice(0, 5) + ' ' + (r.time || ''),
+      val: Number(r.glucose),
       alert: isGlucoseOutOfRange(r.glucose)
     }));
     document.getElementById('glucoseChartContainer').innerHTML = buildLineSVG(gPoints, {
-      width: 900, height: 210, color: '#1a5276', unit: 'mg/dL',
-      bandMin: 70, bandMax: 200, warnHigh: 200
+      width: 900, height: 210, color: '#1a5276',
+      bandMin: 70, bandMax: 200, warnHigh: 200, isWeight: false
     });
 
-    const bpPoints = data.filter(r => r.sys !== null && r.dia !== null).map(r => ({
-      label: formatDateIT(r.date).slice(0,5),
-      val1: r.sys,
-      val2: r.dia,
+    const bpPoints = data.filter(r => r.sys !== null && r.dia !== null && r.sys !== undefined && r.dia !== undefined).map(r => ({
+      label: formatDateIT(r.date).slice(0, 5),
+      val1: Number(r.sys),
+      val2: Number(r.dia),
       alert: isBpOutOfRange(r.sys, r.dia)
     }));
     document.getElementById('bpChartContainer').innerHTML = buildDualLineSVG(bpPoints, {
-      width
+      width: 440, height: 190, color1: '#1a5276', color2: '#5d6d7e', thresh1: 135, thresh2: 85
+    });
+
+    const wPoints = data.filter(r => r.weight !== null && r.weight !== undefined).map(r => ({
+      label: formatDateIT(r.date).slice(0, 5),
+      val: Number(r.weight),
+      alert: false
+    }));
+    document.getElementById('weightChartContainer').innerHTML = buildLineSVG(wPoints, {
+      width: 440, height: 190, color: '#117864', isWeight: true
+    });
+  }
+
+  function buildLineSVG(points, opts) {
+    if (!points || points.length === 0) {
+      return '<div style="padding:28px; text-align:center; color:#64748b; font-size:0.85rem;">Nessun dato disponibile nel periodo selezionato.</div>';
+    }
+    const { width, height, color, bandMin, bandMax, warnHigh, isWeight } = opts;
+    const padL = 42, padR = 18, padT = 18, padB = 28;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+
+    const vals = points.map(p => p.val);
+    let minV = Math.min(...vals);
+    let maxV = Math.max(...vals);
+    if (!isWeight) {
+      minV = Math.min(minV, 60);
+      maxV = Math.max(maxV, 210);
+    } else {
+      minV = Math.floor(minV - 1.5);
+      maxV = Math.ceil(maxV + 1.5);
+    }
+    if (maxV === minV) { maxV += 5; minV -= 5; }
+
+    const getX = i => points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
+    const getY = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+
+    let svg = `<svg class="trend-svg" viewBox="0 0 ${width} ${height}">`;
+
+    if (bandMin !== undefined && bandMax !== undefined && warnHigh !== undefined) {
+      const yTop = getY(bandMax);
+      const yBot = getY(bandMin);
+      svg += `<rect x="${padL}" y="${yTop}" width="${plotW}" height="${Math.max(0, yBot - yTop)}" fill="#eaf2f8" />`;
+      svg += `<line x1="${padL}" y1="${getY(warnHigh)}" x2="${padL + plotW}" y2="${getY(warnHigh)}" stroke="#b00020" stroke-dasharray="4,3" stroke-width="1.2"/>`;
+    }
+
+    for (let i = 0; i <= 3; i++) {
+      const v = minV + (i / 3) * (maxV - minV);
+      const y = getY(v);
+      svg += `<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+      svg += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="10" fill="#475569">${isWeight ? v.toFixed(1) : Math.round(v)}</text>`;
+    }
+
+    if (points.length > 1) {
+      const polyPts = points.map((p, i) => `${getX(i).toFixed(1)},${getY(p.val).toFixed(1)}`).join(' ');
+      svg += `<polyline fill="none" stroke="${color}" stroke-width="2.2" points="${polyPts}" />`;
+    }
+
+    const stepLabel = Math.max(1, Math.ceil(points.length / 8));
+    points.forEach((p, i) => {
+      const cx = getX(i);
+      const cy = getY(p.val);
+      const fill = p.alert ? '#b00020' : color;
+      const r = p.alert ? 4.5 : 3.2;
+      svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="white" stroke-width="1"/>`;
+      if (points.length <= 16 || p.alert || i === 0 || i === points.length - 1) {
+        svg += `<text x="${cx}" y="${cy - 7}" text-anchor="middle" font-size="9.5" font-weight="${p.alert ? 'bold' : 'normal'}" fill="${p.alert ? '#b00020' : '#1e293b'}">${p.val}</text>`;
+      }
+      if (i % stepLabel === 0 || i === points.length - 1) {
+        svg += `<text x="${cx}" y="${height - 8}" text-anchor="middle" font-size="9" fill="#475569">${p.label.split(' ')[0]}</text>`;
+      }
+    });
+
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function buildDualLineSVG(points, opts) {
+    if (!points || points.length === 0) {
+      return '<div style="padding:28px; text-align:center; color:#64748b; font-size:0.85rem;">Nessun dato pressorio nel periodo selezionato.</div>';
+    }
+    const { width, height, color1, color2, thresh1, thresh2 } = opts;
+    const padL = 38, padR = 16, padT = 18, padB = 28;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+
+    const allV = points.flatMap(p => [p.val1, p.val2]);
+    const minV = Math.min(...allV, 55);
+    const maxV = Math.max(...allV, 150);
+
+    const getX = i => points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
+    const getY = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+
+    let svg = `<svg class="trend-svg" viewBox="0 0 ${width} ${height}">`;
+
+    svg += `<line x1="${padL}" y1="${getY(thresh1)}" x2="${padL + plotW}" y2="${getY(thresh1)}" stroke="#999" stroke-dasharray="4,3" stroke-width="1"/>`;
+    svg += `<line x1="${padL}" y1="${getY(thresh2)}" x2="${padL + plotW}" y2="${getY(thresh2)}" stroke="#999" stroke-dasharray="2,2" stroke-width="1"/>`;
+
+    for (let i = 0; i <= 3; i++) {
+      const v = minV + (i / 3) * (maxV - minV);
+      const y = getY(v);
+      svg += `<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+      svg += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="#475569">${Math.round(v)}</text>`;
+    }
+
+    if (points.length > 1) {
+      const pts1 = points.map((p, i) => `${getX(i).toFixed(1)},${getY(p.val1).toFixed(1)}`).join(' ');
+      const pts2 = points.map((p, i) => `${getX(i).toFixed(1)},${getY(p.val2).toFixed(1)}`).join(' ');
+      svg += `<polyline fill="none" stroke="${color1}" stroke-width="2.2" points="${pts1}" />`;
+      svg += `<polyline fill="none" stroke="${color2}" stroke-width="2" stroke-dasharray="4,2" points="${pts2}" />`;
+    }
+
+    const stepLabel = Math.max(1, Math.ceil(points.length / 6));
+    points.forEach((p, i) => {
+      const cx = getX(i);
+      const cy1 = getY(p.val1);
+      const cy2 = getY(p.val2);
+      svg += `<circle cx="${cx}" cy="${cy1}" r="${p.alert ? 4.2 : 3}" fill="${p.alert ? '#b00020' : color1}" />`;
+      svg += `<circle cx="${cx}" cy="${cy2}" r="${p.alert ? 4.2 : 3}" fill="${p.alert ? '#b00020' : color2}" />`;
+      if (points.length <= 12 || p.alert || i === points.length - 1) {
+        svg += `<text x="${cx}" y="${cy1 - 6}" text-anchor="middle" font-size="8.5" font-weight="${p.alert ? 'bold' : 'normal'}" fill="${p.alert ? '#b00020' : '#1e293b'}">${p.val1}/${p.val2}</text>`;
+      }
+      if (i % stepLabel === 0 || i === points.length - 1) {
+        svg += `<text x="${cx}" y="${height - 8}" text-anchor="middle" font-size="9" fill="#475569">${p.label}</text>`;
+      }
+    });
+
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById('recordsTableBody');
+    if (!data || data.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Nessuna misurazione trovata nel periodo selezionato.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = data.map(r => {
+      const gOut = isGlucoseOutOfRange(r.glucose);
+      const bpOut = isBpOutOfRange(r.sys, r.dia);
+      const pOut = isPulseOutOfRange(r.pulse);
+
+      const insStr = (r.insRap !== null && r.insRap !== undefined) || (r.insBas !== null && r.insBas !== undefined)
+        ? `${r.insRap ?? '—'} / ${r.insBas ?? '—'}`
+        : '—';
+
+      const bpStr = (r.sys !== null && r.sys !== undefined) || (r.dia !== null && r.dia !== undefined)
+        ? `${r.sys ?? '—'}/${r.dia ?? '—'}`
+        : '—';
+
+      const wStr = (r.weight !== null && r.weight !== undefined && !isNaN(Number(r.weight)))
+        ? Number(r.weight).toFixed(1)
+        : '—';
+
+      return `
+        <tr>
+          <td>${formatDateIT(r.date)}</td>
+          <td>${r.time || ''}</td>
+          <td>${getMomentBadge(r.moment)}</td>
+          <td class="${gOut ? 'out-of-range' : ''}">${r.glucose !== null && r.glucose !== undefined ? r.glucose : '—'}</td>
+          <td>${insStr}</td>
+          <td class="${bpOut ? 'out-of-range' : ''}">${bpStr}</td>
+          <td class="${pOut ? 'out-of-range' : ''}">${r.pulse !== null && r.pulse !== undefined ? r.pulse : '—'}</td>
+          <td>${wStr}</td>
+          <td>${r.notes || ''}</td>
+          <td class="no-print" style="white-space:nowrap;">
+            <button type="button" class="btn-edit" onclick="editEntry('${r.id}')">Modifica</button>
+            <button type="button" class="btn-danger" onclick="deleteEntry('${r.id}')">Elimina</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openPatientModal() {
+    document.getElementById('pName').value = patient.name || '';
+    document.getElementById('pDob').value = patient.dob || '';
+    document.getElementById('pTherapy').value = patient.therapy || '';
+    document.getElementById('patientModal').classList.add('open');
+  }
+  function closePatientModal() {
+    document.getElementById('patientModal').classList.remove('open');
+  }
+  function savePatientInfo() {
+    patient = {
+      name: document.getElementById('pName').value.trim(),
+      dob: document.getElementById('pDob').value.trim(),
+      therapy: document.getElementById('pTherapy').value.trim()
+    };
+    try {
+      localStorage.setItem(PATIENT_KEY, JSON.stringify(patient));
+    } catch (err) {}
+    updatePatientBanner();
+    closePatientModal();
+  }
+  function updatePatientBanner() {
+    document.getElementById('dispName').textContent = patient.name || 'Non specificato';
+    document.getElementById('dispDob').textContent = patient.dob || '—';
+    document.getElementById('dispTherapy').textContent = patient.therapy || '—';
+  }
+
+  function exportBackup() {
+    const payload = { patient, records, lastInsulin, exportedAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backup_libretto_glicemico_${getTodayLocalISO()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (Array.isArray(data.records)) {
+          records = data.records;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        }
+        if (data.patient) {
+          patient = data.patient;
+          localStorage.setItem(PATIENT_KEY, JSON.stringify(patient));
+          updatePatientBanner();
+        }
+        if (data.lastInsulin) {
+          lastInsulin = data.lastInsulin;
+          localStorage.setItem(INSULIN_KEY, JSON.stringify(lastInsulin));
+          setDefaultDateTimeAndInsulin();
+        }
+        renderReport();
+        alert('Backup ripristinato con successo!');
+      } catch (err) {
+        alert('File di backup non valido.');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
