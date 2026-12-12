@@ -440,7 +440,6 @@
     display: block;
   }
 
-  /* Gruppo comprimibile tabella compatta del report */
   .compact-group-header {
     display: flex;
     justify-content: space-between;
@@ -840,7 +839,7 @@
     </div>
   </div>
 
-  <!-- ELENCO OPERATIVO COMPLETO DELLE MISURE REGISTRATE -->
+  <!-- ELENCO OPERATIVO COMPLETO DELLE MISURE REGISTRATE (ORDINE DECRESCENTE) -->
   <div class="card no-print">
     <div class="card-title">
       <span>Elenco Misure Registrate</span>
@@ -1324,15 +1323,17 @@
     else if (toVal) periodText = `Fino al ${formatDateIT(toVal)}`;
     document.getElementById('reportPeriodLabel').innerHTML = `<strong>Periodo analizzato:</strong> ${periodText}`;
 
-    const filtered = records
+    const filteredAsc = records
       .filter(r => (!fromVal || r.date >= fromVal) && (!toVal || r.date <= toVal))
       .sort((a, b) => ((a.date || '') + 'T' + (a.time || '')).localeCompare((b.date || '') + 'T' + (b.time || '')));
 
-    renderKPIs(filtered);
-    renderPhaseAverages(filtered);
-    renderCharts(filtered);
-    renderCompactReportTable(filtered);
-    renderTable(filtered);
+    const filteredDesc = [...filteredAsc].reverse();
+
+    renderKPIs(filteredAsc);
+    renderPhaseAverages(filteredAsc);
+    renderCharts(filteredAsc);
+    renderCompactReportTable(filteredAsc);
+    renderTable(filteredDesc);
   }
 
   function renderKPIs(data) {
