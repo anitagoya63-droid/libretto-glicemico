@@ -447,6 +447,31 @@
     background: #f8fafc;
   }
 
+  /* Tabella compatta del report stile medico */
+  table.report-compact-table th {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #94a3b8;
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    padding: 6px 8px;
+  }
+  table.report-compact-table td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    font-size: 0.88rem;
+  }
+  table.report-compact-table td.num-col {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  table.report-compact-table td.avg-col {
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
   .out-of-range {
     color: #b00020 !important;
     font-weight: 800 !important;
@@ -545,16 +570,16 @@
       padding: 8px !important;
       page-break-inside: avoid;
     }
-    th {
-      background: #222 !important;
-      color: #fff !important;
-      border: 1px solid #000 !important;
+    table.report-compact-table th {
+      background: #f1f5f9 !important;
+      color: #000 !important;
+      border: 1px solid #666 !important;
       padding: 5px 6px !important;
       font-size: 8.5pt !important;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    td {
+    table.report-compact-table td {
       border: 1px solid #888 !important;
       padding: 4px 6px !important;
       font-size: 8.5pt !important;
@@ -743,7 +768,35 @@
       </div>
     </div>
 
-    <!-- TABELLA DETTAGLIATA -->
+    <!-- TABELLA COMPATTA DEL REPORT PER IL MEDICO -->
+    <div class="table-wrap">
+      <table class="report-compact-table">
+        <thead>
+          <tr>
+            <th>DATA</th>
+            <th style="text-align:right;">DIGIUNO</th>
+            <th style="text-align:right;">PRE PASTO</th>
+            <th style="text-align:right;">2H DOPO</th>
+            <th style="text-align:right;">PRE CENA</th>
+            <th style="text-align:right;">MEDIA GIORNALIERA</th>
+          </tr>
+        </thead>
+        <tbody id="reportTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="legend-box">
+      <strong>Nota sulla lettura dei valori evidenziati (grassetto sottolineato / rosso):</strong><br>
+      &bull; <strong>Glicemia (profilo diabetico):</strong> Ipoglicemia <strong>&lt; 70 mg/dL</strong>; Valore sopra soglia di attenzione <strong>&gt; 200 mg/dL</strong> (riferimento generale media glicemica sotto i 200 mg/dL, salvo diverse indicazioni del medico curante).<br>
+      &bull; <strong>Pressione Arteriosa domiciliare:</strong> Ipotensione <strong>&lt; 90/60 mmHg</strong>; Valori sopra target domiciliare <strong>&ge; 135 mmHg</strong> (Sistolica) o <strong>&ge; 85 mmHg</strong> (Diastolica).
+    </div>
+  </div>
+
+  <!-- ELENCO OPERATIVO COMPLETO DELLE MISURE REGISTRATE -->
+  <div class="card no-print">
+    <div class="card-title">
+      <span>Elenco Misure Registrate</span>
+    </div>
     <div class="table-wrap">
       <table>
         <thead>
@@ -756,17 +809,11 @@
             <th>Pressione<br>(mmHg)</th>
             <th>Peso<br>(kg)</th>
             <th>Note / Terapia</th>
-            <th class="no-print">Azioni</th>
+            <th>Azioni</th>
           </tr>
         </thead>
         <tbody id="recordsTableBody"></tbody>
       </table>
-    </div>
-
-    <div class="legend-box">
-      <strong>Nota sulla lettura dei valori evidenziati (grassetto sottolineato / rosso):</strong><br>
-      &bull; <strong>Glicemia (profilo diabetico):</strong> Ipoglicemia <strong>&lt; 70 mg/dL</strong>; Valore sopra soglia di attenzione <strong>&gt; 200 mg/dL</strong> (riferimento generale media glicemica sotto i 200 mg/dL, salvo diverse indicazioni del medico curante).<br>
-      &bull; <strong>Pressione Arteriosa domiciliare:</strong> Ipotensione <strong>&lt; 90/60 mmHg</strong>; Valori sopra target domiciliare <strong>&ge; 135 mmHg</strong> (Sistolica) o <strong>&ge; 85 mmHg</strong> (Diastolica).
     </div>
   </div>
 </div>
@@ -805,6 +852,8 @@
     { key: 'Post Pranzo 2h', label: 'Post Pranzo 2h', color: '#f97316', badgeClass: 'badge-post-pranzo' },
     { key: 'Pre Cena', label: 'Pre Cena', color: '#1d4ed8', badgeClass: 'badge-pre-cena' }
   ];
+
+  const MONTHS_IT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
 
   let records = [];
   let patient = { name: '', dob: '', therapy: '' };
@@ -1020,9 +1069,11 @@
           .series-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 3px; }
           .chart-legend { font-size: 0.72rem; color: #64748b; }
           svg.trend-svg { width: 100%; height: auto; display: block; }
-          table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-          th { background: #1a5276; color: white; padding: 6px; border: 1px solid #1a5276; text-align: left; }
-          td { padding: 6px; border: 1px solid #cbd5e1; }
+          table.report-compact-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+          table.report-compact-table th { background: #f1f5f9; color: #0f172a; padding: 6px 8px; border: 1px solid #94a3b8; text-align: left; text-transform: uppercase; font-size: 0.8rem; }
+          table.report-compact-table td { padding: 6px 8px; border: 1px solid #cbd5e1; }
+          table.report-compact-table td.num-col { text-align: right; font-variant-numeric: tabular-nums; }
+          table.report-compact-table td.avg-col { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
           .out-of-range { color: #b00020 !important; font-weight: 800 !important; background-color: #fdecea !important; text-decoration: underline; }
           .badge-moment { display: inline-block; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
           .badge-digiuno { background-color: #15803d; color: #ffffff; }
@@ -1162,6 +1213,15 @@
     return `${parts[2]}/${parts[1]}/${parts[0]}`;
   }
 
+  function formatCompactDayMonth(isoStr) {
+    if (!isoStr) return '';
+    const parts = isoStr.split('-');
+    if (parts.length !== 3) return isoStr;
+    const mIdx = parseInt(parts[1], 10) - 1;
+    const mLabel = MONTHS_IT[mIdx] || parts[1];
+    return `${parts[2]}-${mLabel}`;
+  }
+
   function renderReport() {
     const fromVal = document.getElementById('filterFrom').value;
     const toVal = document.getElementById('filterTo').value;
@@ -1179,6 +1239,7 @@
     renderKPIs(filtered);
     renderPhaseAverages(filtered);
     renderCharts(filtered);
+    renderCompactReportTable(filtered);
     renderTable(filtered);
   }
 
@@ -1258,6 +1319,70 @@
           </div>
           <div class="phase-avg-count">Media su ${vals.length} misurazioni</div>
         </div>
+      `;
+    }).join('');
+  }
+
+  function renderCompactReportTable(data) {
+    const tbody = document.getElementById('reportTableBody');
+    const glucoseRows = data.filter(r => r.glucose !== null && r.glucose !== undefined && !isNaN(Number(r.glucose)));
+
+    if (glucoseRows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:16px; color:#64748b;">Nessun dato glicemico nel periodo selezionato.</td></tr>`;
+      return;
+    }
+
+    const byDate = new Map();
+    glucoseRows.forEach(r => {
+      if (!byDate.has(r.date)) {
+        byDate.set(r.date, {
+          digiuno: null,
+          prePasto: null,
+          dueOreDopo: null,
+          preCena: null,
+          allVals: []
+        });
+      }
+      const bucket = byDate.get(r.date);
+      const val = Number(r.glucose);
+      bucket.allVals.push(val);
+
+      if (r.moment === 'Digiuno / mattina') {
+        bucket.digiuno = val;
+      } else if (r.moment === 'Pre Pranzo') {
+        bucket.prePasto = val;
+      } else if (r.moment === 'Post Pranzo 2h') {
+        bucket.dueOreDopo = val;
+      } else if (r.moment === 'Pre Cena') {
+        bucket.preCena = val;
+      }
+    });
+
+    const sortedDates = Array.from(byDate.keys()).sort();
+
+    function renderCell(val, extraClass = '') {
+      if (val === null || val === undefined) {
+        return `<td class="${extraClass}"></td>`;
+      }
+      const cls = isGlucoseOutOfRange(val) ? `${extraClass} out-of-range` : extraClass;
+      return `<td class="${cls}">${val}</td>`;
+    }
+
+    tbody.innerHTML = sortedDates.map(d => {
+      const b = byDate.get(d);
+      const dailyAvg = b.allVals.length
+        ? Math.round(b.allVals.reduce((a, x) => a + x, 0) / b.allVals.length)
+        : null;
+
+      return `
+        <tr>
+          <td>${formatCompactDayMonth(d)}</td>
+          ${renderCell(b.digiuno, 'num-col')}
+          ${renderCell(b.prePasto, 'num-col')}
+          ${renderCell(b.dueOreDopo, 'num-col')}
+          ${renderCell(b.preCena, 'num-col')}
+          ${renderCell(dailyAvg, 'avg-col')}
+        </tr>
       `;
     }).join('');
   }
@@ -1497,7 +1622,7 @@
           <td class="${bpOut ? 'out-of-range' : ''}">${bpStr}</td>
           <td>${wStr}</td>
           <td>${r.notes || ''}</td>
-          <td class="no-print" style="white-space:nowrap;">
+          <td style="white-space:nowrap;">
             <button type="button" class="btn-edit" onclick="editEntry('${r.id}')">Modifica</button>
             <button type="button" class="btn-danger" onclick="deleteEntry('${r.id}')">Elimina</button>
           </td>
