@@ -929,7 +929,7 @@
   <!-- ELENCO OPERATIVO COMPLETO DELLE MISURE REGISTRATE (ORDINE DECRESCENTE) -->
   <div class="card no-print">
     <div class="card-title">
-      <span>Elenco Misure Registrate</span>
+      <span>Elenco Misure Registrate (ultimi 5 giorni)</span>
     </div>
     <div class="table-wrap">
       <table>
@@ -1422,7 +1422,18 @@
       .filter(r => (!fromVal || r.date >= fromVal) && (!toVal || r.date <= toVal))
       .sort((a, b) => ((a.date || '') + 'T' + (a.time || '')).localeCompare((b.date || '') + 'T' + (b.time || '')));
 
-    const filteredDesc = [...filteredAsc].reverse();
+    const cutoff = new Date();
+    cutoff.setHours(0, 0, 0, 0);
+    cutoff.setDate(cutoff.getDate() - 4);
+    const cy = cutoff.getFullYear();
+    const cm = String(cutoff.getMonth() + 1).padStart(2, '0');
+    const cd = String(cutoff.getDate()).padStart(2, '0');
+    const cutoffISO = `${cy}-${cm}-${cd}`;
+    const todayISO = getTodayLocalISO();
+
+    const filteredDesc = records
+      .filter(r => r.date && r.date >= cutoffISO && r.date <= todayISO)
+      .sort((a, b) => ((b.date || '') + 'T' + (b.time || '')).localeCompare((a.date || '') + 'T' + (a.time || '')));
 
     renderKPIs(filteredAsc);
     renderPhaseAverages(filteredAsc);
